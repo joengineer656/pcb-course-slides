@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From idea to factory: design an ESP32-C3 board in KiCad 10</title>
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="deck2/deck2.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ================= DAY 1 ================= -->
+
+<section id="title" class="bare" data-day="1" data-ch="Welcome" data-n="01" data-c="boot">
+  <h1 class="at" style="left:100px;top:84px;font-size:158px;line-height:1.08;text-shadow:6px 6px 0 var(--paper)">Build your own<br>ESP32 board<br>in two days</h1>
+  <img class="cut" src="deck2/cut.webp" alt="The finished ESP32-C3 USB-C board" style="left:1060px;top:130px;width:810px;rotate:4deg">
+  <p class="note at" style="left:110px;top:770px;width:600px;--r:-1.5deg;background-color:var(--paper)">From an empty page to files a factory can build. With KiCad 10.</p>
+  <p class="note mint at" style="left:770px;top:790px;width:440px;--r:2deg">Day 1: the circuit<br>Day 2: the board</p>
+  <aside class="notes">
+    <p>رحّب بالحضور وقدّم نفسك بجملة أو جملتين. ثم أعطهم الوعد مباشرة: بعد يومين سيكون عندنا بورد ESP32-C3 كامل، جاهز ليُرسل إلى المصنع.</p>
+    <p>أمسك البورد الحقيقي بيدك إن كان معك ومرّره بينهم. لا شيء يشرح الهدف أفضل من لمسه.</p>
+    <p>للعرض: السهم الأيمن يُظهر الصورة أو الملاحظة التالية ثم ينتقل للشريحة. <b>S</b> لهذه الملاحظات، <b>F</b> ملء الشاشة، <b>Esc</b> كل الشرائح.</p>
+  </aside>
+</section>
+
+<section id="day1" class="dayslide" data-k="Today's plan">
+  <h2>Day 1: from idea to circuit</h2>
+  <div class="main"><div class="page"><ul class="agenda">
+    <li style="--c:var(--boot)"><b>01</b>Welcome<em>10 min</em></li>
+    <li style="--c:var(--power)"><b>02</b>The hardware world<em>35 min</em></li>
+    <li style="--c:var(--gpio)"><b>03</b>Why KiCad 10<em>10 min</em></li>
+    <li style="--c:var(--usb)"><b>04</b>AI and the engineer<em>10 min</em></li>
+    <li style="--c:var(--uart)"><b>05</b>What must it do?<em>15 min</em></li>
+    <li style="--c:var(--paper)"><b>☕</b>Break<em>10 min</em></li>
+    <li style="--c:var(--boot)"><b>06</b>KiCad tour<em>10 min</em></li>
+    <li style="--c:var(--mcu)"><b>07</b>The ESP32-C3 block<em>40 min</em></li>
+    <li style="--c:var(--power)"><b>08</b>Power<em>20 min</em></li>
+    <li style="--c:var(--usb)"><b>09</b>USB-C<em>20 min</em></li>
+    <li style="--c:var(--gpio)"><b>10</b>LEDs and headers<em>10 min</em></li>
+  </ul></div></div>
+  <aside class="notes">
+    <p>خطة اليوم من نصفين. قبل الاستراحة نفهم: ما هو عالم الهاردوير ولماذا هذا البورد. بعد الاستراحة نرسم الدائرة بأيدينا.</p>
+    <p>أكبر جزء هو فصل المعالج: 40 دقيقة. إن تأخرنا، نختصر من الفصل الثاني وليس من السابع.</p>
+  </aside>
+</section>
+
+<!-- 01 Welcome -->
+<section id="build" data-k="Meet the board">
+  <h2>Small board, six jobs</h2>
+  <div class="main">
+    <div class="page"><div class="tags v" style="gap:24px">
+      <i class="tg" data-c="mcu">U1|ESP32-C3|thinks, and talks Wi-Fi and Bluetooth LE</i>
+      <i class="tg" data-c="usb">J1|USB-C|one cable for power and code</i>
+      <i class="tg" data-c="power">U3|Regulator|turns 5 V into 3.3 V</i>
+      <i class="tg" data-c="boot">SW1 SW2|Buttons|restart it, or load new code</i>
+      <i class="tg" data-c="gpio">D3|RGB LED|any colour from one pin</i>
+      <i class="tg" data-c="gpio">J2 J3|Headers|16 pins for your sensors</i>
+    </div></div>
+    <div class="side" style="flex-basis:640px">
+      <figure data-img="img/board-hero.webp" style="--h:430px">This is what we are making</figure>
+      <p class="note sky">30 × 50 mm, about as wide as two fingers</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>اقرأ الوظائف الست قبل أن تُظهر الصورة، واطلب منهم أن يتخيلوا شكل البورد.</p>
+    <p>(انقر) صورة البورد. أشر إلى كل قطعة ذكرتها قبل قليل: الموديول في الأعلى، USB-C في الأسفل بين الزرين، والمنظم في الوسط.</p>
+    <p>(انقر) الحجم: 30 × 50 ملم، طبقتان فقط. اسأل: من استخدم بورد ESP32 أو Arduino جاهزاً؟ اليوم نعرف لماذا كل قطعة فيه موجودة.</p>
+  </aside>
+</section>
+
+<section id="how" data-k="How we work">
+  <h2>Three ways to follow</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><td><mark>Watch</mark></td><td>I draw the parts that matter, live. The repeated ones I show already finished.</td></tr>
+      <tr><td><mark>Ask</mark></td><td>"Why is this here?" is the best question in the room. Stop me any time.</td></tr>
+      <tr><td><mark>Do</mark></td><td>Draw with me now, or later from the recording. You get the files of every stage.</td></tr>
+    </table></div>
+    <div class="side">
+      <figure data-photo="workshop">Nobody gets it right the first time</figure>
+      <p class="note">The goal: read a board, and know why.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>اشرح أن هناك أكثر من طريقة للمتابعة: المشاهدة فقط، أو السؤال، أو الرسم معي. كلها مقبولة.</p>
+    <p>(انقر) الصورة من ورشة لحام. الفكرة: الكل يخطئ في البداية، وهذا طبيعي.</p>
+    <p>(انقر) الهدف ليس حفظ أزرار البرنامج. الهدف أن تنظر إلى أي بورد وتعرف سبب وجود كل قطعة.</p>
+  </aside>
+</section>
+
+<!-- 02 Hardware world -->
+<section id="ch02" class="open" data-ch="The hardware world" data-n="02" data-c="power">
+  <h1>The hardware world</h1><p class="time">35 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Why mistakes cost more here</li><li>Who makes boards, and where</li><li>How small teams get in</li></ul></div>
+  <div class="side"><figure data-photo="bench">Where most boards begin</figure></div></div>
+  <aside class="notes">
+    <p>قبل البرنامج، نأخذ جولة في العالم الذي سندخله. ثلاثة أسئلة: لماذا الخطأ هنا غالٍ؟ من يصنع البوردات وأين؟ وكيف يدخل فريق صغير هذا المجال؟</p>
+    <p>(انقر) طاولة عمل حقيقية: درج قطع، راسم إشارة، ومكواة لحام. هذا كل ما تحتاجه للبداية تقريباً.</p>
+  </aside>
+</section>
+
+<section id="hwsw" data-k="Software or hardware">
+  <h2>You cannot patch copper</h2>
+  <div class="main">
+    <div class="page" style="font-size:43px"><table class="t">
+      <tr><th></th><th>In software</th><th>In hardware</th></tr>
+      <tr><td>You find a bug</td><td>Push a fix</td><td class="no">Order new boards</td></tr>
+      <tr><td>Waiting time</td><td>Minutes</td><td class="no">Days, often weeks</td></tr>
+      <tr><td>One more copy</td><td>Free</td><td>Parts, assembly, shipping</td></tr>
+      <tr><td>You test with</td><td>Unit tests</td><td>A meter, a scope, a real board</td></tr>
+      <tr><td>Who sets the rules</td><td>The language</td><td>Physics and the factory</td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:420px">
+      <figure class="fit" data-photo="multimeter">Your first debugger</figure>
+      <p class="note">So we check twice, then order once.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>ابدأ بقصة: مبرمج يكتشف خطأ يوم الخميس مساءً فيصلحه في عشر دقائق. مهندس هاردوير يكتشف سلكاً مقلوباً، فيطلب بورداً جديداً وينتظر.</p>
+    <p>(انقر) أداة التصحيح الأولى هنا ليست برنامجاً، بل جهاز قياس.</p>
+    <p>(انقر) لهذا سنراجع كثيراً في هذه الدورة. المراجعة أرخص خطوة في المشروع كله.</p>
+  </aside>
+</section>
+
+<section id="where" data-k="Look around you">
+  <h2>Count the boards in this room</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><td><mark>In your pocket</mark></td><td>Phone, earbuds, the charger too</td></tr>
+      <tr><td><mark>In a car</mark></td><td>Dozens of control boards</td></tr>
+      <tr><td><mark>In a hospital</mark></td><td>Monitors, pumps, wearables</td></tr>
+      <tr><td><mark>In a factory</mark></td><td>Motor drives, PLCs, sensors</td></tr>
+      <tr><td><mark>In the air</mark></td><td>Drones, and small satellites above them</td></tr>
+      <tr><td><mark>At home</mark></td><td>Plugs, locks, lights, sensors</td></tr>
+    </table></div>
+    <div class="side">
+      <figure data-photo="smartplug" style="--h:330px">A Wi-Fi plug: a radio, a regulator, a button</figure>
+      <p class="note mint">That is almost our board.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>تمرين لمدة نصف دقيقة: كل شخص يعدّ الأجهزة حوله التي فيها بورد. غالباً سيتجاوز العدد عشرة.</p>
+    <p>(انقر) مقبس ذكي: بداخله موديول واي فاي، ومنظم جهد، وزر، وريليه.</p>
+    <p>(انقر) لو حذفنا الريليه فهذا قريب جداً مما سنصممه. أي أننا لا نتدرب على لعبة، بل على منتج حقيقي.</p>
+  </aside>
+</section>
+
+<section id="kickstarter" class="low" data-k="Crowdfunding">
+  <h2>Strangers pay for boards that do not exist yet</h2>
+  <div class="main cards">
+    <div class="page"><h3>Pebble, 2012</h3><p class="big" style="font-size:128px">$10.3<small>M</small></p><p>Phone messages on your wrist.</p></div>
+    <div class="page"><h3>Oculus Rift, 2012</h3><p class="big" style="font-size:128px">$2.4<small>M</small></p><p>A headset that brought VR back.</p></div>
+    <div class="page"><h3>Flipper Zero, 2020</h3><p class="big" style="font-size:128px">$4.9<small>M</small></p><p>A pocket radio tool. The goal was $60,000.</p></div>
+    <div class="side" style="flex-basis:400px"><figure data-photo="printer" style="--h:260px">First, a rough prototype</figure></div>
+  </div>
+  <p class="end">Each one began as a schematic and a small team.</p>
+  <aside class="notes">
+    <p>ثلاث حملات مشهورة على Kickstarter. الناس دفعوا قبل أن يوجد المنتج: Pebble جمعت 10.3 مليون دولار، و Oculus 2.4 مليون، و Flipper Zero 4.9 مليون وكان هدفها 60 ألفاً فقط.</p>
+    <p>(انقر) كل واحدة بدأت بنموذج أولي بسيط على طاولة.</p>
+    <p>(انقر) اسأل: ماذا يحدث لو اكتشفوا خطأ في البورد بعد أن دفع الناس؟ تأخير أشهر ورسائل غاضبة. هنا قيمة المراجعة.</p>
+  </aside>
+</section>
+
+<section id="shenzhen" data-k="Where it gets made">
+  <h2>Shenzhen: parts next door</h2>
+  <div class="main">
+    <div class="page"><ul class="pts">
+      <li><mark>Huaqiangbei</mark> is a district of electronics markets: floor after floor of small parts stalls</li>
+      <li><mark>JLCPCB and LCSC</mark> come from the same group: one makes boards, the other sells parts</li>
+      <li>An assembled prototype can reach you in <mark>about a week</mark></li>
+    </ul></div>
+    <div class="side" style="flex-basis:560px">
+      <figure data-photo="market" style="--h:255px">Outside a Huaqiangbei market</figure>
+      <figure data-photo="market-inside" style="--h:255px">And inside</figure>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>شنتشن هي المدينة التي تجد فيها القطعة والمصنع والخبير في نفس الشارع تقريباً.</p>
+    <p>(انقر) سوق من أسواق Huaqiangbei من الخارج. (انقر) ومن الداخل: زحام ومحلات صغيرة، كل محل متخصص بنوع من القطع.</p>
+    <p>نحن لا نحتاج أن نسافر: غداً سنستخدم JLCPCB للبورد و LCSC للقطع من المتصفح.</p>
+  </aside>
+</section>
+
+<section id="channel" data-k="Keep learning">
+  <h2>Watch people who build</h2>
+  <div class="main">
+    <div class="page"><h3>Mohamed Eltabakh, in Arabic</h3><p class="mono">youtube.com/@mohamedeltabakh6171</p>
+      <ul class="pts" style="margin-top:44px"><li>See how a product really gets finished</li><li>Pick up the words factories use</li><li>Learn from mistakes you did not pay for</li></ul></div>
+    <div class="side"><figure data-photo="handsolder" style="--h:320px">You learn it with your hands too</figure><p class="note rose">One video a week beats ten in one night.</p></div>
+  </div>
+  <aside class="notes">
+    <p>عرّف بقناة محمد الطباخ بطريقتك: لماذا تتابعها أنت، وأي حلقة تنصح بها أولاً.</p>
+    <p>(انقر) المشاهدة وحدها لا تكفي، يجب أن تمسك المكواة أيضاً. (انقر) النصيحة: فيديو واحد كل أسبوع مع تطبيق، أفضل من عشرة في ليلة واحدة.</p>
+  </aside>
+</section>
+
+<section id="makers" data-k="Small companies">
+  <h2>They design it, build it and teach it</h2>
+  <div class="main">
+    <div class="page"><h3>Adafruit, New York</h3><p>Makes its own boards in the city, opens the design files, and writes a guide for each product.</p>
+      <h3 style="margin-top:50px">Seeed Studio, Shenzhen</h3><p>Small modules and dev boards, many with ESP32 chips. It also builds boards for others.</p></div>
+    <div class="side" style="flex-basis:560px">
+      <figure data-photo="adafruit" style="--h:245px">A desk at Adafruit</figure>
+      <figure data-photo="seeed" style="--h:245px">Inside Seeed Studio</figure>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>شركتان بدأتا صغيرتين. Adafruit في نيويورك: تصمم وتصنع وتنشر الملفات والشروحات. Seeed في شنتشن: موديولات وبوردات، وتصنّع أيضاً لغيرها.</p>
+    <p>(انقر) مكتب عادي في Adafruit. (انقر) ومكان عمل Seeed. لا يوجد شيء سحري هنا.</p>
+    <p>الرسالة: الفكرة، ثم النموذج، ثم دفعة صغيرة، ثم المنتج. فريق صغير يستطيع أن يقطع هذا الطريق كله اليوم.</p>
+  </aside>
+</section>
+
+<section id="eu" data-k="Public money">
+  <h2>Europe funds open hardware</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><td><mark>EU Chips Act</mark></td><td>Since 2023: money for chip design and chip factories in Europe</td></tr>
+      <tr><td><mark>CERN</mark></td><td>Supports KiCad, the program we use, with developers and funding</td></tr>
+      <tr><td><mark>NLnet, NGI</mark></td><td>EU-funded grants for open-source software and hardware</td></tr>
+    </table></div>
+    <div class="side">
+      <figure data-photo="wafer" style="--h:240px">A silicon wafer</figure>
+      <figure data-photo="cern" style="--h:240px">A control room at CERN</figure>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>لماذا تدفع أوروبا للهاردوير المفتوح؟ لأنها تعتبر أدوات التصميم بنية تحتية، مثل الطرق.</p>
+    <p>(انقر) قانون الرقائق الأوروبي منذ 2023 يدعم تصميم وتصنيع الرقاقات. (انقر) و CERN تدعم KiCad منذ سنوات، ولهذا وصل إلى مستوى احترافي.</p>
+    <p>NLnet تعطي منحاً لمشاريع مفتوحة المصدر. إن كان عند أحدهم مشروع مفتوح فهذا باب حقيقي.</p>
+  </aside>
+</section>
+
+<!-- 03 Why KiCad -->
+<section id="ch03" class="open" data-ch="Why KiCad 10" data-n="03" data-c="gpio">
+  <h1>Why KiCad 10</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Free, with nothing locked</li><li>Your board is a text file</li><li>One design, seen three ways</li></ul></div>
+  <div class="side"><figure data-img="img/kicad-pcb.webp">Our board, open in KiCad</figure></div></div>
+  <aside class="notes"><p>عندنا برامج كثيرة لتصميم البوردات، بعضها يكلف آلاف الدولارات سنوياً. لماذا KiCad؟ ثلاثة أسباب.</p><p>(انقر) هذا بوردنا مفتوح في KiCad. غداً ستكون هذه شاشتنا معظم الوقت.</p></aside>
+</section>
+
+<section id="kicad" data-k="The tool">
+  <h2>Free does not mean small</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><td><mark>No limits</mark></td><td>No licence fee, no cap on board size</td></tr>
+      <tr><td><mark>Any computer</mark></td><td>Windows, macOS, Linux, same files</td></tr>
+      <tr><td><mark>Big libraries</mark></td><td>Symbols, footprints, 3D models</td></tr>
+      <tr><td><mark>Factory ready</mark></td><td>Gerbers, drill, BOM, placement</td></tr>
+      <tr><td><mark>Plain text</mark></td><td>Git, scripts and AI can read it</td></tr>
+    </table></div>
+    <div class="side"><figure data-img="img/kicad-schematic.webp" style="--h:290px">The schematic editor</figure><p class="note">People ship real products with it.</p></div>
+  </div>
+  <aside class="notes">
+    <p>مجاني، بلا حد لحجم البورد، ويعمل على كل الأنظمة. وعندما تنتهي يعطيك كل ما يطلبه المصنع.</p>
+    <p>(انقر) محرر السكيماتك، سنعيش فيه اليوم. (انقر) وليس للهواة فقط: شركات تبيع منتجات مصممة به.</p>
+    <p>ركّز على السطر الأخير في الجدول، لأنه موضوع الشريحة التالية.</p>
+  </aside>
+</section>
+
+<section id="sexpr" data-k="Under the hood">
+  <h2>Open your board in Notepad</h2>
+  <div class="main">
+    <div class="page graph"><pre class="code"><span class="m">(</span><span class="k">segment</span>
+  <span class="m">(</span>start <span class="n">106.25 87.9</span><span class="m">)</span>
+  <span class="m">(</span>end <span class="n">109.33 87.9</span><span class="m">)</span>
+  <span class="m">(</span>width <span class="n">0.4</span><span class="m">)</span>
+  <span class="m">(</span>layer <span class="s">"F.Cu"</span><span class="m">)</span>
+  <span class="m">(</span>net <span class="s">"+3V3"</span><span class="m">)</span>
+<span class="m">)</span></pre></div>
+    <div class="side" style="flex-basis:620px">
+      <p class="note">In words: a 0.4 mm track, on top, carrying 3.3 V.</p>
+      <p class="note mint">Git shows what changed since yesterday.</p>
+      <p class="note rose">A script, or an AI, can check every track.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>هذا مسار حقيقي من ملف بوردنا. قبل أن تنقر، اسأل: من يستطيع أن يقرأ هذا ويقول لي ما هو؟</p>
+    <p>(انقر) مسار عرضه 0.4 ملم على الطبقة العلوية، على شبكة 3.3 فولت. قرأناه بلا أي برنامج.</p>
+    <p>(انقر) لأنه نص، يعرف Git ما الذي تغير منذ أمس. (انقر) ويستطيع سكربت أو ذكاء اصطناعي أن يفحصه. سنستخدم هذا غداً في المراجعة.</p>
+  </aside>
+</section>
+
+<section id="views" data-k="One design">
+  <h2>Same board, three drawings</h2>
+  <div class="main" style="justify-content:space-between;align-items:center">
+    <figure class="shotp fit" data-img="../images/schematic.svg" data-alt="The full schematic of the course board" style="width:540px;--h:480px;--r:-1.2deg">1. Schematic: who connects to whom</figure>
+    <figure class="shotp fragment" data-img="img/kicad-pcb.webp" style="width:540px;--h:480px;--r:1deg">2. Layout: where each part sits</figure>
+    <figure class="shotp fragment" data-img="img/board-hero.webp" style="width:540px;--h:480px;--r:-.8deg">3. 3D: what you will hold</figure>
+  </div>
+  <aside class="notes">
+    <p>ابدأ بالرسم الأول: السكيماتك لا يهتم بالمكان، بل بالعلاقات: من متصل بمن.</p>
+    <p>(انقر) اللاي أوت: الآن المكان مهم، بالمليمتر. (انقر) والثلاثي الأبعاد: ما سيصل إلى يدك.</p>
+    <p>تشبيه: السكيماتك مثل خريطة المترو، واللاي أوت مثل خريطة الشوارع. اليوم نرسم خريطة المترو.</p>
+  </aside>
+</section>
+
+<!-- 04 AI -->
+<section id="ch04" class="open" data-ch="AI and the engineer" data-n="04" data-c="usb">
+  <h1>AI and the engineer</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Where it saves you hours</li><li>What stays on your desk</li><li>A wrong answer, caught</li></ul></div>
+  <div class="side"><figure data-part="U1" data-box="636x380">AI can read about it, not touch it</figure></div></div>
+  <aside class="notes"><p>عشر دقائق عن سؤال يشغل الجميع: ماذا يفعل الذكاء الاصطناعي لمهندس الهاردوير؟</p><p>(انقر) يستطيع أن يقرأ كل شيء عن هذه الشريحة، لكنه لا يقيس ولا يلحم ولا يتحمل المسؤولية.</p></aside>
+</section>
+
+<section id="ai" data-k="Who does what">
+  <h2>A fast assistant, not a signature</h2>
+  <div class="main cards">
+    <div class="page"><h3>Hand it over</h3><ul class="pts"><li>Find the right page in a 60-page datasheet</li><li>Draft the first parts list</li><li>Read the schematic a second time</li><li>Write small KiCad scripts</li></ul></div>
+    <div class="page"><h3>Never hand it over</h3><ul class="pts"><li>Deciding what the board must do</li><li>Checking each pin in the datasheet</li><li>Measuring the real board</li><li>Answering when it fails</li></ul></div>
+  </div>
+  <p class="end">Your name goes on the board, not the AI's.</p>
+  <aside class="notes">
+    <p>تخيل مساعداً سريعاً جداً، قرأ كل شيء، لكنه يجيب بثقة حتى عندما يخطئ. كيف تستخدمه؟ تعطيه البحث والمسودات، وتبقي القرار والقياس عندك.</p>
+    <p>(انقر) القاعدة: اسمك أنت على البورد. إذا احترق، لن يسأل أحد عن الذكاء الاصطناعي.</p>
+  </aside>
+</section>
+
+<section id="ai-check" data-k="A real trap">
+  <h2>Sounds right. Kills the board.</h2>
+  <div class="main">
+    <div class="page"><p class="who">You ask</p><p class="prompt">AMS1117-3.3 in SOT-223: what is the big tab connected to?</p>
+      <p class="who" style="margin-top:44px">AI answers</p><p class="prompt"><mark class="bad">The tab is GND. Solder it to the ground pour for cooling.</mark></p></div>
+    <div class="side" style="flex-basis:640px">
+      <figure data-part="U3" data-box="596x250">The tab is the wide pad on the right</figure>
+      <p class="note mint">Datasheet: 1 GND, 2 VOUT, 3 VIN. <b>Tab = VOUT.</b></p>
+      <p class="note rose">Tab on ground = 3.3 V shorted.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>هذا مثال على نوع الخطأ الذي قد يقع فيه الذكاء الاصطناعي، وليس محادثة مسجلة. اسأل القاعة قبل أن تنقر: هل الجواب صحيح؟ غالباً سيقول كثيرون نعم.</p>
+    <p>(انقر) انظروا إلى التاب على بوردنا. (انقر) الداتاشيت يقول: التاب هو VOUT، نفس الرجل 2. (انقر) لو وصلناه بالأرضي نكون قد قصرنا مخرج 3.3 فولت.</p>
+    <p>والأسوأ أن فحص ERC لن يكتشف هذا. الداتاشيت وحده يكشفه.</p>
+  </aside>
+</section>
+
+<section id="videos" class="low" data-k="Homework, the fun kind">
+  <h2>Two videos for tonight</h2>
+  <div class="main cards">
+    <div class="page"><h3>Claude made this radio… but does it work?</h3><p>Adom Industries, 21 min. An AI designs a circuit, then a human builds it and measures it.</p><p class="mono" style="margin-top:24px">youtu.be/vyClHoyzAL8</p></div>
+    <div class="page"><h3>How NOT to Build a Robotics Company</h3><p>Nick Builds. The circuit can be fine and the business can still go wrong.</p><p class="mono" style="margin-top:24px">youtu.be/owT3wxFnZ9E</p></div>
+  </div>
+  <p class="end">Watch for one thing: the moment they check their own work.</p>
+  <aside class="notes">
+    <p>فيديوهان للمساء. الأول تجربة عملية: ذكاء اصطناعي صمم راديو، فهل يعمل؟ الثاني عن الأخطاء خارج الدائرة نفسها: المال والوقت والتصنيع.</p>
+    <p>(انقر) أعطهم مهمة أثناء المشاهدة: لاحظوا اللحظة التي يتحقق فيها كل واحد من عمله، أو ينسى أن يتحقق. نبدأ بها غداً.</p>
+  </aside>
+</section>
+
+<!-- 05 Requirements -->
+<section id="ch05" class="open" data-ch="What must it do?" data-n="05" data-c="uart">
+  <h1>What must it do?</h1><p class="time">15 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Write the needs first</li><li>Let each need pick a part</li><li>Draw boxes before wires</li></ul></div>
+  <div class="side"><figure data-photo="jumpers">Do not start here</figure></div></div>
+  <aside class="notes"><p>أكثر خطأ عند المبتدئين: يبدأ بالأسلاك قبل أن يعرف ماذا يريد.</p><p>(انقر) لا نبدأ من هنا. نبدأ بورقة وقلم: ماذا يجب أن يفعل هذا البورد؟</p></aside>
+</section>
+
+<section id="req" data-k="Needs become parts">
+  <h2>No part without a reason</h2>
+  <div class="main">
+    <div class="page" style="font-size:41px"><table class="t">
+      <tr><th>I want to…</th><th>So the board gets</th></tr>
+      <tr><td>power it and load code with one cable</td><td><i class="tg" data-c="usb">J1|USB-C</i></td></tr>
+      <tr><td>use Wi-Fi without designing a radio</td><td><i class="tg" data-c="mcu">U1|ESP32-C3 module</i></td></tr>
+      <tr><td>run a 3.3 V chip from 5 V</td><td><i class="tg" data-c="power">U3|AMS1117-3.3</i></td></tr>
+      <tr><td>touch the plug without killing it</td><td><i class="tg" data-c="usb">U2|ESD protection</i></td></tr>
+      <tr><td>recover after bad code</td><td><i class="tg" data-c="boot">SW1 SW2|RESET, BOOT</i></td></tr>
+      <tr><td>see that it is alive</td><td><i class="tg" data-c="gpio">D1 D3|red LED, RGB LED</i></td></tr>
+      <tr><td>plug in my own sensors</td><td><i class="tg" data-c="gpio">J2 J3|two 8-pin headers</i></td></tr>
+      <tr><td>fit it in a small case</td><td><i class="tg" data-c="uart">30 × 50 mm|2 layers</i></td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:380px"><p class="note">Try it: "I want it to run on a battery."</p><p class="note mint">New parts: a charger, and maybe a different regulator.</p></div>
+  </div>
+  <aside class="notes">
+    <p>اقرأ كل سطر كأنه جملة لزبون: "أريد أن..." ثم القطعة التي تحقق هذا. إذا لم نجد جملة لقطعة ما، نحذفها.</p>
+    <p>(انقر) تمرين: الزبون يقول أريده على بطارية. ماذا يتغير؟ أعطهم دقيقة.</p>
+    <p>(انقر) نحتاج شاحناً، وربما Buck بدل LDO لتوفير الطاقة. جملة واحدة غيّرت نصف قسم الطاقة.</p>
+  </aside>
+</section>
+
+<section id="block" class="block" data-build="block" data-k="Boxes before wires">
+  <h2>The whole board on one page</h2>
+  <div class="main"><div class="page" style="padding:24px 50px"><svg class="dia" viewBox="0 40 1700 670" style="width:1630px" role="img" aria-label="Block diagram: USB-C feeds the ESD chip and the regulator; the regulator feeds the ESP32-C3 with 3.3 V; a diode feeds the RGB LED from VBUS; the ESP32-C3 connects to the buttons, the red LED, the headers and the RGB LED"></svg></div></div>
+  <aside class="notes">
+    <p>اقرأ المخطط مثل قصة تبدأ من الكابل. الطاقة: 5 فولت تدخل من USB-C، المنظم يحولها إلى 3.3 للمعالج، وفرع آخر يمر بدايود إلى ليد RGB.</p>
+    <p>البيانات: D+ و D− تمر بشريحة الحماية ثم إلى المعالج مباشرة. وعلى اليمين كل ما يتحكم به المعالج.</p>
+    <p>كل صندوق هنا سيصبح جزءاً من السكيماتك بعد الاستراحة، وبنفس اللون.</p>
+  </aside>
+</section>
+
+<section id="job" class="nok" data-build="job">
+  <div class="page whole"></div>
+  <h2 class="z" style="left:130px;top:76px">Now find the boxes</h2>
+  <svg class="full iso" role="img" aria-label="Isometric drawing of the board with each main part labelled by its job"></svg>
+  <div class="full labels"></div>
+  <p class="at legend" style="left:110px;right:110px;bottom:116px;justify-content:center"></p>
+  <aside class="notes">
+    <p>نفس الصناديق، لكن على البورد. أشر إلى قطعة واسأل: أي صندوق هذه؟</p>
+    <p>احفظوا الألوان لأنها لن تتغير طوال الدورة: الوردي للطاقة، البنفسجي لـ USB، الأزرق للمعالج، الأصفر للإقلاع وإعادة التشغيل، الأخضر لليدات والأرجل.</p>
+  </aside>
+</section>
+
+<section id="break1" class="break" data-bg="boot" data-k="Ten minutes">
+  <h2>Coffee first</h2>
+  <div class="main">
+    <div class="page graph"><div class="timer" data-min="10"><div class="clock">10:00</div><button type="button">Start timer</button></div></div>
+    <div class="side" style="flex-basis:480px"><figure class="now" data-photo="coffee" style="--h:420px">Back soon</figure><p class="note now sky">Next: KiCad opens.</p></div>
+  </div>
+  <aside class="notes"><p>عشر دقائق. اضغط Start timer. من لم يثبّت KiCad 10 بعد فهذا وقته.</p><p>تأكد أن التسجيل ما زال يعمل، وافتح live-1-empty في الخلفية.</p></aside>
+</section>
+
+<!-- 06 KiCad tour -->
+<section id="ch06" class="open" data-ch="KiCad tour" data-n="06" data-c="boot">
+  <h1>KiCad tour</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>What is in a project folder</li><li>Eight keys, and no more</li><li>Place the first part</li></ul></div>
+  <div class="side"><figure data-img="img/kicad-schematic.webp">Where we are going today</figure></div></div>
+  <aside class="notes"><p>جولة قصيرة، لأن أفضل طريقة لتعلم البرنامج هي استخدامه.</p><p>(انقر) هكذا سيبدو السكيماتك في نهاية اليوم.</p></aside>
+</section>
+
+<section id="files" data-k="Project files">
+  <h2>Three files make a project</h2>
+  <div class="main">
+    <div class="page"><div class="tree">
+      <div>esp32c3-course.kicad_pro<em>settings: open this one</em></div>
+      <div>esp32c3-course.kicad_sch<em>the schematic</em></div>
+      <div>esp32c3-course.kicad_pcb<em>the board</em></div>
+      <div style="color:var(--soft)">esp32c3-course-backups/<em>automatic copies</em></div></div></div>
+    <div class="side" style="flex-basis:640px">
+      <p class="note"><b>Lost? Jump to the next folder.</b></p>
+      <div class="note mint"><p class="mono">live-1-empty</p><p>an empty page, we start here</p></div>
+      <div class="note sky"><p class="mono">live-2-schematic</p><p>the circuit, finished</p></div>
+      <div class="note rose"><p class="mono">live-3-placed</p><p>parts placed, no tracks yet</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>المشروع مجلد عادي فيه ثلاثة ملفات. افتح دائماً ملف kicad_pro، فهو يفتح الباقي مع إعداداته.</p>
+    <p>(انقر) من تأخر عنا لا يقلق. (انقر) الأول صفحة فارغة. (انقر) الثاني السكيماتك جاهز. (انقر) الثالث القطع موزعة بلا مسارات. افتح المجلد التالي وأكمل معنا.</p>
+  </aside>
+</section>
+
+<section id="keys-sch" class="low" data-k="Your left hand">
+  <h2>Eight keys draw everything</h2>
+  <div class="main"><div class="page"><div class="keys">
+    <div><kbd>A</kbd>Add a symbol</div><div><kbd>M</kbd>Move it alone</div>
+    <div><kbd>P</kbd>Power: +3V3, GND</div><div><kbd>G</kbd>Grab it with its wires</div>
+    <div><kbd>W</kbd>Wire</div><div><kbd>R</kbd>Rotate</div>
+    <div><kbd>L</kbd>Label a net</div><div><kbd>E</kbd>Edit the value</div>
+  </div></div></div>
+  <p class="end">Point at the part, then press. No click needed.</p>
+  <aside class="notes">
+    <p>اليد اليسرى على لوحة المفاتيح، واليمنى على الماوس. ثمانية حروف تكفي لكل ما سنرسمه اليوم.</p>
+    <p>أكثر اثنين يختلطان: M ينقل القطعة وحدها فتبقى الأسلاك مكانها، و G يسحبها مع أسلاكها.</p>
+    <p>(انقر) لا تحتاج أن تختار القطعة أولاً. ضع المؤشر فوقها واضغط الحرف. سأقول الحرف بصوت عالٍ كل مرة أستخدمه.</p>
+  </aside>
+</section>
+
+<section id="live1" class="live" data-k="Open live-1-empty">
+  <h2>Put the first part down</h2>
+  <div class="main">
+    <div class="page ruled"><ol class="num">
+      <li>Page settings: title, date, revision</li><li><kbd>A</kbd> ESP32-C3-WROOM-02</li><li><kbd>P</kbd> +3V3 and GND</li><li><kbd>W</kbd> to pin 1 and pin 9</li><li><kbd>Ctrl</kbd> <kbd>S</kbd> save</li></ol></div>
+    <div class="side"><figure data-part="U1" data-box="476x440">U1, the part you just placed</figure></div>
+  </div>
+  <aside class="notes">
+    <p>انتقل إلى KiCad وافتح live-1-empty. ابدأ بعنوان الصفحة ورقم النسخة، حتى لو بدا ذلك مملاً. بعد شهر ستشكر نفسك.</p>
+    <p>A ثم اكتب ESP32-C3-WROOM-02. بعدها P لرمزي الطاقة، و W للتوصيل: 3.3 فولت على الرجل 1، والأرضي على الرجل 9 وعلى الـ pad رقم 19.</p>
+    <p>(انقر) هذه هي نفس القطعة على البورد النهائي. خذ وقتك هنا، فهي أول قطعة يضعونها في حياتهم.</p>
+  </aside>
+</section>
+
+<!-- 07 ESP32-C3 -->
+<section id="ch07" class="open" data-ch="The ESP32-C3 block" data-n="07" data-c="mcu">
+  <h1>The ESP32-C3 block</h1><p class="time">40 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Module or bare chip?</li><li>Five things in a datasheet</li><li>Clean power, reset and boot</li></ul></div>
+  <div class="side"><figure data-part="U1" data-box="636x380">The brain, under its metal lid</figure></div></div>
+  <aside class="notes"><p>قلب البورد، وأطول فصل اليوم. إذا فهمتم هذا الفصل، تستطيعون تصميم أي بورد فيه معالج.</p><p>(انقر) تحت هذا الغطاء المعدني: الشريحة والفلاش والكريستال. والخط المتعرج في الأعلى هو الهوائي.</p></aside>
+</section>
+
+<section id="module" data-k="Module or chip">
+  <h2>Buy the radio, do not build it</h2>
+  <div class="main">
+    <div class="page" style="font-size:43px"><table class="t">
+      <tr><th></th><th>Bare ESP32-C3</th><th>WROOM-02 module</th></tr>
+      <tr><td>Soldering</td><td>QFN-32, 5 × 5 mm</td><td class="yes">Pads on the edge, easy</td></tr>
+      <tr><td>Crystal, flash</td><td>You add them</td><td class="yes">Already inside</td></tr>
+      <tr><td>Antenna</td><td>You design and tune it</td><td class="yes">Already tuned</td></tr>
+      <tr><td>Radio certificate</td><td>You pay for the tests</td><td class="yes">The module has one</td></tr>
+      <tr><td>Price per board</td><td class="yes">Lower</td><td>Higher</td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:400px"><p class="note">First board, or a small batch: <b>module</b>.</p><p class="note rose">Thousands of units, or no space: look at the chip.</p></div>
+  </div>
+  <aside class="notes">
+    <p>تشبيه: الموديول مثل شراء محرك سيارة جاهز ومضبوط. الشريحة وحدها مثل شراء قطع المحرك.</p>
+    <p>تصميم الهوائي وضبطه يحتاج أجهزة غالية وخبرة. الموديول أنهى هذا العمل، ومعه شهادة الراديو.</p>
+    <p>(انقر) لأول بورد أو دفعة صغيرة: الموديول بلا تردد. (انقر) متى نفكر بالشريحة؟ عند آلاف القطع حيث يصبح فرق السعر كبيراً، أو عندما يضيق المكان.</p>
+  </aside>
+</section>
+
+<section id="datasheet" data-k="Read less, find more">
+  <h2>Five stops in a datasheet</h2>
+  <div class="main">
+    <div class="page"><ol class="num">
+      <li>How many volts, and how much current at peak?</li><li>What can each pin do?</li><li>Which pins are read at start-up?</li><li>What circuit does the maker suggest?</li><li>What footprint, and where must copper stay away?</li></ol></div>
+    <div class="side" style="flex-basis:600px">
+      <p class="note"><b>3.0 to 3.6 V</b>, about 350 mA when Wi-Fi sends</p>
+      <p class="note mint"><b>3 strapping pins</b>: IO2, IO8, IO9</p>
+      <p class="note rose"><b>19 pads</b>, counting the ground pad</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>لا أحد يقرأ الداتاشيت من الغلاف إلى الغلاف. نتوقف في خمس محطات، بهذا الترتيب.</p>
+    <p>افتح الداتاشيت الحقيقي بجانب الشريحة، ودعهم يبحثون عن كل رقم قبل أن تنقر.</p>
+    <p>(انقر) الجهد والتيار. Espressif توصي بمصدر يعطي 500 ملي أمبير على الأقل. (انقر) ثلاث أرجل خاصة لحظة البدء. (انقر) و 19 نقطة لحام مع الأرضي السفلي.</p>
+  </aside>
+</section>
+
+<section id="pins" class="nok" data-build="pins">
+  <div class="page whole graph"></div>
+  <h2 class="z" style="left:130px;top:80px">Every pin<br>has a plan</h2>
+  <svg class="full" aria-hidden="true"></svg>
+  <div class="full labels"></div>
+  <p class="at legend" style="left:110px;right:110px;bottom:104px;justify-content:center"></p>
+  <aside class="notes">
+    <p>قبل أن نرسم سلكاً واحداً، نقرر وظيفة كل رجل. نفس الترقيم في رمز KiCad: من 1 إلى 9 على اليسار، ومن 10 إلى 18 على اليمين، و 19 تحت الموديول.</p>
+    <p>انظروا إلى الأصفر أولاً، فهو الأخطر: EN و IO9 و IO8 و IO2. هذه تحدد هل يقلع البورد أم لا.</p>
+    <p>والبنفسجي: IO18 و IO19 هما D− و D+ مباشرة. لا حاجة لشريحة تحويل USB.</p>
+  </aside>
+</section>
+
+<section id="decouple" data-build="rail" data-k="Decoupling">
+  <h2>A water tank for current</h2>
+  <div class="main">
+    <div class="page graph"><svg class="dia" viewBox="0 20 820 400" style="width:100%" role="img" aria-label="Illustration: the 3.3 V rail dips during Wi-Fi bursts without a capacitor, and stays almost flat with 10 µF and 100 nF"></svg><p style="font-size:34px;margin-top:20px">Wi-Fi sends in short bursts. Illustration, not a measurement.</p></div>
+    <div class="side" style="flex-basis:560px">
+      <figure data-part="C4 C5" data-box="516x230">C5 and C4, right beside pin 1</figure>
+      <p class="note">C4, 10 µF: the big tank. C5, 100 nF: the fast one.</p>
+      <p class="note mint">Pin, capacitor, ground: keep it short.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>تشبيه: عمارة فيها خزان ماء على السطح. عندما يفتح الجميع الماء معاً، الخزان يغطي الطلب قبل أن تصل المضخة. المكثف هو هذا الخزان، والمنظم هو المضخة البعيدة.</p>
+    <p>على الرسم: بدون مكثف ينخفض الجهد مع كل نبضة واي فاي، وقد يعيد المعالج التشغيل.</p>
+    <p>(انقر) على بوردنا المكثفان ملاصقان للرجل 1. (انقر) واحد كبير للكمية وواحد صغير للسرعة. (انقر) والقاعدة: أقصر طريق ممكن.</p>
+  </aside>
+</section>
+
+<section id="rstboot" class="low" data-k="Two buttons">
+  <h2>One restarts, one listens</h2>
+  <div class="main cards">
+    <div class="page"><h3>RESET: SW1 on EN</h3><p>Press: EN goes low, the chip is off.<br>Let go: it starts again.</p><div class="tags" style="margin-top:34px"><i class="tg" data-c="boot">R3|10 kΩ|holds EN high</i><i class="tg" data-c="boot">C6|1 µF|slows it down</i></div></div>
+    <div class="page"><h3>BOOT: SW2 on IO9</h3><p>High at start: run my program.<br>Low at start: wait for new code.</p><div class="tags" style="margin-top:34px"><i class="tg" data-c="boot">R4|10 kΩ|holds IO9 high</i></div></div>
+    <div class="side" style="flex-basis:400px"><figure data-part="SW1" data-pad="2.4" data-box="356x330">SW1 on the board</figure></div>
+  </div>
+  <p class="end">Stuck? Hold BOOT, tap RESET, let go of BOOT.</p>
+  <aside class="notes">
+    <p>زر RESET بسيط: يطفئ الشريحة ثم يشغلها. زر BOOT يُسأل عنه مرة واحدة فقط، لحظة البدء: هل أشغل البرنامج أم أنتظر برنامجاً جديداً؟</p>
+    <p>(انقر) الزر على البورد، وبجانبه المقاومة والمكثف.</p>
+    <p>(انقر) هذه الحركة ستنقذكم يوماً: امسك BOOT، اضغط RESET، ثم اترك BOOT. مع USB المدمج يحدث هذا تلقائياً غالباً، والأزرار للطوارئ.</p>
+  </aside>
+</section>
+
+<section id="strap" data-k="Strapping pins">
+  <h2>Three questions at power-on</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><th>Pin</th><th>Our circuit</th><th>Run code</th><th>Load code</th></tr>
+      <tr><td><i class="tg" data-c="boot">IO9</i></td><td>R4 pull-up, BOOT button</td><td class="yes">High</td><td class="no">Low</td></tr>
+      <tr><td><i class="tg" data-c="boot">IO8</i></td><td>R5 pull-up</td><td>High</td><td>High</td></tr>
+      <tr><td><i class="tg" data-c="boot">IO2</i></td><td>R6 pull-up</td><td>High</td><td>High</td></tr>
+    </table><p style="margin-top:36px">The chip reads them once, then they are normal pins again.</p></div>
+    <div class="side" style="flex-basis:480px"><p class="note rose"><b>Trap:</b> IO2 is also on header J3.</p><p class="note">A sensor that pulls it low at start can stop the board from booting.</p></div>
+  </div>
+  <aside class="notes">
+    <p>عند التشغيل تنظر الشريحة إلى ثلاث أرجل وتقرر ماذا تفعل. بعدها بلحظة تعود أرجلاً عادية.</p>
+    <p>(انقر) فخ حقيقي في بوردنا: IO2 موجودة على الهيدر. (انقر) قصة تتكرر: البورد يعمل وحده، ثم توصل حساساً فلا يقلع، فتظن أن الكود فيه مشكلة. السبب أن الحساس سحب IO2 إلى LOW.</p>
+    <p>اطلب منهم أن يكتبوا هذه الملاحظة. ستوفر عليهم ليلة كاملة.</p>
+  </aside>
+</section>
+
+<section id="rc" data-build="rc" data-k="C6 on EN">
+  <h2>Wait 14 ms, then wake up</h2>
+  <div class="main">
+    <div class="page graph"><svg class="dia" viewBox="0 40 820 410" style="width:88%;margin:auto" role="img" aria-label="Graph of EN voltage rising from 0 to 3.3 V with a 10 ms time constant; it crosses 2.5 V at about 14 ms"></svg></div>
+    <div class="side" style="flex-basis:600px">
+      <div class="note"><p class="eq" style="font-size:46px">10 kΩ × 1 µF = 10 ms</p><p>R3 times C6: how slowly EN rises</p></div>
+      <p class="note mint">EN counts as high near 2.5 V. That takes about 14 ms.</p>
+      <p class="note sky">By then the 3.3 V supply is steady.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>اسأل أولاً: لماذا نضع مكثفاً على زر إعادة التشغيل؟ أعطهم لحظة للتفكير مع الرسم.</p>
+    <p>(انقر) ثابت الزمن: 10 كيلو ضرب 1 ميكرو يساوي 10 ملي ثانية. (انقر) الشريحة تعتبر EN مرتفعة عند 75% من 3.3، أي حوالي 2.5 فولت، بعد 14 ملي ثانية تقريباً.</p>
+    <p>(انقر) خلال هذا الوقت يكون جهد 3.3 قد استقر. بدون C6 قد تبدأ الشريحة والجهد ما زال يصعد، فتعلق أحياناً. وهذا موجود في التصميم المرجعي من Espressif.</p>
+  </aside>
+</section>
+
+<section id="live2" class="live" data-k="Continue in live-1-empty">
+  <h2>Draw the brain's neighbours</h2>
+  <div class="main">
+    <div class="page ruled"><ol class="num">
+      <li>C4 10 µF, C5 100 nF on 3V3</li><li>R3, C6 and SW1 on EN</li><li>R4 and SW2 on IO9</li><li>R5 on IO8, R6 on IO2</li><li><kbd>L</kbd> USB_D+ and USB_D−</li></ol></div>
+    <div class="side" style="flex-basis:620px"><figure class="fit" data-img="img/sch-reset.svg" data-alt="Schematic of the reset circuit" style="--h:360px">Yours should look like this</figure><p class="note">Finished copy: live-2-schematic</p></div>
+  </div>
+  <aside class="notes">
+    <p>ارسم المكثفين، ثم دائرة RESET، ثم دائرة BOOT. قل سبب كل قطعة وأنت تضعها، أو اسألهم هم عن السبب.</p>
+    <p>R5 و R6 متشابهتان: ارسم واحدة وانسخ الثانية. ثم L لأسماء USB_D+ و USB_D−. علامتا + و − في نهاية الاسم مهمتان: غداً سيعرف KiCad منهما أن السلكين زوج.</p>
+    <p>(انقر) قارنوا مع هذه الصورة. (انقر) ومن علق يفتح النسخة الجاهزة.</p>
+  </aside>
+</section>
+
+<!-- 08 Power -->
+<section id="ch08" class="open" data-ch="Power" data-n="08" data-c="power">
+  <h1>Power</h1><p class="time">20 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>How much do we need?</li><li>Which regulator?</li><li>Will it get hot?</li></ul></div>
+  <div class="side"><figure data-part="U3 C1 C2" data-box="636x380">U3 with its two capacitors</figure></div></div>
+  <aside class="notes"><p>ثلاثة أسئلة لأي بورد في العالم: كم تيار نحتاج؟ ما المنظم المناسب؟ وهل سيسخن؟</p><p>(انقر) هذه القطع الثلاث هي قسم الطاقة كله عندنا.</p></aside>
+</section>
+
+<section id="budget" data-k="Add up the current">
+  <h2>Will one USB port do?</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><th>Who eats</th><th>From</th><th>How much</th></tr>
+      <tr><td>ESP32-C3 while sending</td><td>3.3 V</td><td>≈ 350 mA peak</td></tr>
+      <tr><td>Red LED D1</td><td>3.3 V</td><td>1.3 mA</td></tr>
+      <tr><td>Pull-ups and the rest</td><td>3.3 V</td><td>&lt; 1 mA</td></tr>
+      <tr><td>RGB LED D3, full white</td><td>VLED</td><td>≈ 60 mA</td></tr>
+      <tr><td>Everything, at the plug</td><td>5 V</td><td class="yes">≈ 410 mA peak</td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:480px"><div class="note mint"><p class="big">500<small>mA</small></p><p>That is what a USB 2.0 port gives. We fit.</p></div><p class="note">The regulator carries only 350: D3 gets its power before it.</p></div>
+  </div>
+  <aside class="notes">
+    <p>مثل ميزانية البيت: نكتب كل من يستهلك، ثم نقارن مع الراتب. اطلب منهم أن يجمعوا قبل أن تُظهر الجواب.</p>
+    <p>(انقر) منفذ USB 2.0 يعطي 500 ملي أمبير، ونحن في الذروة حوالي 410. يكفي، والهامش ليس كبيراً.</p>
+    <p>(انقر) نقطة دقيقة: ليد RGB يأخذ من 5 فولت عبر الدايود، فلا يمر تياره في المنظم. المنظم يحمل 350 فقط.</p>
+  </aside>
+</section>
+
+<section id="ldo-buck" data-k="Choose the regulator">
+  <h2>LDO or buck?</h2>
+  <div class="main">
+    <div class="page" style="font-size:44px"><table class="t">
+      <tr><th></th><th>LDO, AMS1117</th><th>Buck</th></tr>
+      <tr><td>5 V to 3.3 V</td><td>66 % (3.3 / 5)</td><td class="yes">About 90 %</td></tr>
+      <tr><td>Parts</td><td class="yes">Chip, 2 capacitors</td><td>Chip, inductor, capacitors</td></tr>
+      <tr><td>Noise</td><td class="yes">Quiet</td><td>Ripple from switching</td></tr>
+      <tr><td>Layout</td><td class="yes">Forgiving</td><td>Current loop must be tight</td></tr>
+      <tr><td>Best when</td><td>Small drop, low current</td><td>Batteries, 12 V, 24 V</td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:440px"><figure data-photo="inductor" style="--h:260px">A buck needs an inductor, the square "1R5"</figure></div>
+  </div>
+  <p class="end">LDO wins: USB power, under 0.5 A, 1.7 V drop.</p>
+  <aside class="notes">
+    <p>تشبيه: الـ LDO مثل فرامل تحوّل الزائد إلى حرارة. الـ Buck مثل علبة سرعة: أكفأ، لكن قطعه أكثر وأصعب.</p>
+    <p>(انقر) في هذه الصورة المربع الأسود المكتوب عليه 1R5 هو ملف. هذا النوع من القطع هو ما نتجنبه باختيار LDO.</p>
+    <p>(انقر) بوردنا على USB وتياره قليل، فنختار البساطة. اسأل: متى تغيرون رأيكم؟ عند البطارية، أو عند دخل 12 أو 24 فولت.</p>
+  </aside>
+</section>
+
+<section id="heat" class="low" data-k="Check it holds">
+  <h2>Will it work? Will it burn?</h2>
+  <div class="main cards">
+    <div class="page"><h3>We have</h3><p class="big">1.7<small>V</small></p><p>5 V minus 3.3 V. On a weak port, 4.75 V, still 1.45 V.</p></div>
+    <div class="page"><h3>It needs</h3><p class="big">1.3<small>V</small></p><p>The worst case for the AMS1117, at a full 1 A. We use far less.</p></div>
+    <div class="page"><h3>It heats</h3><p class="big">0.6<small>W</small></p><p>1.7 V × 0.35 A, at peak only. The copper spreads it.</p></div>
+  </div>
+  <p class="end">Enough room, little heat. The choice holds.</p>
+  <aside class="notes">
+    <p>اختيار القطعة لا يكفي، يجب أن نتحقق. الرقم الأول: الفرق المتاح بين الدخل والخرج. الرقم الثاني: الفرق الذي تحتاجه الشريحة. الأول أكبر، إذن تعمل.</p>
+    <p>الرقم الثالث: الحرارة. 1.7 ضرب 0.35 يساوي 0.6 واط، وفي لحظات الذروة فقط.</p>
+    <p>(انقر) النتيجة: الاختيار سليم. علّمهم هذه العادة: اختر، ثم احسب، ثم اطمئن.</p>
+  </aside>
+</section>
+
+<section id="reg" data-k="In the schematic">
+  <h2>Three parts make 3.3 V</h2>
+  <div class="main">
+    <div class="page" style="padding:30px"><img src="img/sch-regulator.svg" alt="Schematic of the 3.3 V regulator: VBUS into AMS1117-3.3 with C1 on the input and C2 on the output" style="width:100%;height:600px;object-fit:contain"></div>
+    <div class="side" style="flex-basis:560px">
+      <p class="note">C1, 10 µF: calms the input</p>
+      <p class="note mint">C2, 22 µF: keeps the regulator stable. The datasheet asks for it.</p>
+      <p class="note rose">Remember the trap: the tab is VOUT.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>من اليسار يدخل VBUS، ومن اليمين يخرج 3.3 فولت. بينهما U3.</p>
+    <p>(انقر) مكثف الدخل. (انقر) مكثف الخرج: ليس رفاهية، بدونه قد يهتز المنظم. (انقر) ومن يتذكر سؤال الذكاء الاصطناعي؟ التاب هو VOUT.</p>
+  </aside>
+</section>
+
+<!-- 09 USB-C -->
+<section id="ch09" class="open" data-ch="USB-C" data-n="09" data-c="usb">
+  <h1>USB-C</h1><p class="time">20 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Which contacts we use</li><li>Two resistors people forget</li><li>What it will not do</li></ul></div>
+  <div class="side"><figure data-part="J1" data-box="636x380">J1, on the edge of the board</figure></div></div>
+  <aside class="notes"><p>كلنا نستخدم USB-C كل يوم، وقليل من يعرف ما بداخله. وفيه أشهر خطأ في البوردات الجديدة.</p><p>(انقر) هذا كونكتورنا على حافة البورد.</p></aside>
+</section>
+
+<section id="usbc" data-build="usbc" data-k="Inside the socket">
+  <h2>24 contacts, our part has 16</h2>
+  <div class="main"><div class="page" style="padding:26px 60px"><svg class="dia full-colour" viewBox="-90 0 1840 545" style="width:1580px;--deep:#fff;--btop:#d9d4c7" role="img" aria-label="The 24 contacts of a USB-C socket in two rows. Used by our 16-pin USB 2.0 part: GND, VBUS, CC1, CC2, D+, D−, SBU. Missing: the high-speed TX and RX pairs"></svg>
+    <p class="legend" style="justify-content:center;margin-top:36px"><span style="--c:var(--power)">VBUS</span><span style="--c:var(--ground)">Ground</span><span style="--c:var(--usb)">D+ D−</span><span style="--c:var(--mcu)">CC</span><span style="--c:var(--soft)">SBU, not used</span><span style="--c:#fff">Dashed: not in our part</span></p></div></div>
+  <aside class="notes">
+    <p>انظروا إلى الصفين: نفس الترتيب لكن معكوس. لهذا تدخل الفيشة من الجهتين.</p>
+    <p>المتقطع هو خطوط السرعة العالية، وليست موجودة في كونكتورنا ذي الـ 16 رجلاً، لأنه مخصص لـ USB 2.0.</p>
+    <p>نصل الـ D+ مع الـ D+ والـ D− مع الـ D−، فيعمل الكابل كيفما دخل. تذكروا الخطوط المتقطعة، سنعود إليها بعد قليل.</p>
+  </aside>
+</section>
+
+<section id="cc" data-k="The classic mistake">
+  <h2>Forget these, get no power</h2>
+  <div class="main">
+    <div class="page"><p class="big">5.1<small>kΩ × 2</small></p><div class="tags" style="margin:20px 0 44px"><i class="tg" data-c="usb">R1|CC1 to GND</i><i class="tg" data-c="usb">R2|CC2 to GND</i></div>
+      <p>A USB-C charger keeps its output at 0 V until it sees 5.1 kΩ on CC. That means "a device is here, feed it".</p></div>
+    <div class="side" style="flex-basis:600px">
+      <figure data-part="J1 R1 R2" data-box="556x180">R1 and R2, just above the socket</figure>
+      <p class="note">Two, because the plug fits both ways.</p>
+      <p class="note rose">Without them: fine with an old A-to-C cable, dead on a C charger.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>تشبيه: الشاحن حارس على الباب لا يفتح حتى يسمع كلمة السر. كلمة السر هي مقاومة 5.1 كيلو على خط CC.</p>
+    <p>(انقر) المقاومتان على بوردنا. (انقر) واحدة لكل اتجاه للفيشة.</p>
+    <p>(انقر) لماذا هذا الخطأ خبيث؟ لأن المصمم يجرب بكابل قديم فيعمل كل شيء، ثم يستلم الزبون البورد ويوصله بشاحن حديث فلا يعمل.</p>
+  </aside>
+</section>
+
+<section id="native" data-k="Native USB">
+  <h2>One chip less to buy</h2>
+  <div class="main">
+    <div class="page"><h3>Many older boards</h3><p class="mono">USB → CH340 → UART → chip</p><p>An extra chip, and a driver to install.</p>
+      <h3 style="margin-top:56px">Ours</h3><p class="mono">USB → IO18, IO19 → chip</p><p><mark>USB Serial/JTAG is built in</mark>: upload, serial monitor and debugging over one cable.</p></div>
+    <div class="side"><figure data-photo="usb-serial" style="--h:310px">The old way: a separate USB-to-serial adapter</figure><p class="note">TX and RX still reach header J3, as a spare.</p></div>
+  </div>
+  <aside class="notes">
+    <p>من عانى مع تعريف CH340 على ويندوز؟ غالباً سترتفع أيدٍ. بوردنا لا يحتاجه.</p>
+    <p>(انقر) الطريقة القديمة: قطعة إضافية تترجم من USB إلى السيريال. (انقر) ومع ذلك أبقينا TX و RX على الهيدر للاحتياط، أو لتوصيل جهاز آخر.</p>
+  </aside>
+</section>
+
+<section id="pd-dp" class="low" data-k="Know the limits">
+  <h2>No 20 V, no video</h2>
+  <div class="main cards">
+    <div class="page"><h3>"Can it fast-charge?"</h3><p>5 V comes for free. 9, 15 or 20 V, and up to 48 V with EPR, must be agreed over CC.</p><p style="margin-top:20px"><mark>Needs a PD controller chip.</mark></p></div>
+    <div class="page"><h3>"Can it drive a screen?"</h3><p>DisplayPort uses the high-speed pairs, the dashed ones. Our socket does not have them.</p><p style="margin-top:20px"><mark>Needs 24 pins, and a chip with DisplayPort.</mark></p></div>
+  </div>
+  <p class="end">We need 5 V and USB 2.0 data, so that is all we wire.</p>
+  <aside class="notes">
+    <p>سؤالان يأتيان دائماً، فلنجب عنهما الآن. الشحن السريع: الجهد الأعلى يحتاج اتفاقاً بين الجهاز والشاحن عبر CC، وهذا عمل شريحة PD.</p>
+    <p>الشاشة: تمر على الخطوط المتقطعة التي رأيناها، وهي غير موجودة عندنا، والمعالج أصلاً لا يخرج صورة.</p>
+    <p>(انقر) شكل الفيشة لا يخبرك بما تستطيع فعله. نوصل ما نحتاجه فقط.</p>
+  </aside>
+</section>
+
+<section id="esd90" data-k="Data lines">
+  <h2>Guard it, then pair it</h2>
+  <div class="main">
+    <div class="page"><h3>U2 stops static</h3><p>A dry day, a finger on the plug: thousands of volts for an instant. U2 (USBLC6-2SC6) sends them to ground first.</p>
+      <h3 style="margin-top:44px">D+ and D− stay together</h3><p>Same length, same layer. USB asks for 90 Ω. At 12 Mbps on short tracks we pair them, but do not tune them.</p></div>
+    <div class="side"><figure data-part="U2 J1" data-box="476x330">U2 sits right behind the socket</figure><p class="note sky">True 90 Ω needs the factory's stack-up and its calculator.</p></div>
+  </div>
+  <aside class="notes">
+    <p>من شعر بلسعة عند لمس باب السيارة؟ هذه آلاف الفولتات. نفس اللسعة على فيشة USB قد تقتل المعالج.</p>
+    <p>(انقر) لهذا U2 ملاصقة للكونكتور: توقف الكهرباء الساكنة عند الباب قبل أن تدخل.</p>
+    <p>(انقر) كن صريحاً معهم: نرسم D+ و D− كزوج، لكننا لا ندّعي أننا حققنا 90 أوم. سرعتنا 12 ميغابت والمسار قصير، فهذا يكفي.</p>
+  </aside>
+</section>
+
+<!-- 10 LEDs and headers -->
+<section id="ch10" class="open" data-ch="LEDs and headers" data-n="10" data-c="gpio">
+  <h1>LEDs and headers</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>One sum for one LED</li><li>A diode that fixes a voltage</li><li>Pins for the outside world</li></ul></div>
+  <div class="side"><figure data-photo="ws2812-lit">The same family of LED as D3</figure></div></div>
+  <aside class="notes"><p>آخر فصل اليوم، وفيه المكافأة: الأضواء.</p><p>(انقر) كل واحدة من هذه بداخلها شريحة صغيرة، وتأخذ لونها من سلك واحد.</p></aside>
+</section>
+
+<section id="led" data-k="Red LED D1">
+  <h2>What stays for the resistor?</h2>
+  <div class="main">
+    <div class="page graph" style="gap:34px"><p class="eq"><mark>3.3 V</mark> − 2.0 V = 1.3 V</p><p class="eq">1.3 V / 1 kΩ = <mark>1.3 mA</mark></p><p>IO7 gives 3.3 V. The red LED keeps about 2.0 V. R7 takes the rest and sets the current.</p></div>
+    <div class="side"><figure data-part="D1 R7" data-box="476x300">D1 and R7, next to header J3</figure><p class="note">Quick one: which resistor gives 5 mA?</p><p class="note mint">1.3 V / 5 mA = 260 Ω</p></div>
+  </div>
+  <aside class="notes">
+    <p>الليد لا يحدد تياره بنفسه، فالمقاومة تقوم بذلك. السؤال دائماً: كم فولت يبقى للمقاومة؟</p>
+    <p>(انقر) مكانهما على البورد. (انقر) تمرين سريع: نريد 5 ملي أمبير، فما المقاومة؟ انتظر حتى يجيب أحدهم.</p>
+    <p>(انقر) 260 أوم. في الواقع نأخذ أقرب قيمة متوفرة، مثل 270.</p>
+  </aside>
+</section>
+
+<section id="ws" data-build="levels" data-k="RGB LED D3">
+  <h2>A diode does the talking</h2>
+  <div class="main">
+    <div class="page graph"><svg class="dia" viewBox="0 -10 1000 470" style="width:100%;--deep:#fff" role="img" aria-label="At 5.0 V supply the LED needs at least 3.5 V on its data pin, so 3.3 V is not enough; at 4.3 V supply it needs 3.0 V, so 3.3 V is enough"></svg></div>
+    <div class="side" style="flex-basis:560px">
+      <figure data-photo="ws2812" style="--h:150px">WS2812 LEDs up close</figure>
+      <p class="note">It hears "high" from 0.7 × its own supply.</p>
+      <p class="note mint">D2 drops 5 V to about 4.3 V, and 3.3 V is loud enough.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>المشكلة: المعالج يتكلم بصوت 3.3 فولت، والليد على 5 فولت لا يسمع إلا من 3.5 فما فوق. قد يعمل على مكتبك ولا يعمل عند الزبون.</p>
+    <p>(انقر) هذا هو الليد عن قرب. (انقر) عتبة السمع تساوي 70% من جهد تغذيته.</p>
+    <p>(انقر) الحل ذكي ورخيص: دايود D2 يخفض تغذية الليد إلى حوالي 4.3، فتصبح العتبة 3.0. دايود واحد بدل شريحة تحويل مستوى. والليد ما زال فوق أقل جهد يعمل عليه، 3.5 فولت.</p>
+  </aside>
+</section>
+
+<section id="headers" data-k="J2 and J3">
+  <h2>16 pins to the outside</h2>
+  <div class="main">
+    <div class="page"><div class="cols" style="align-items:start">
+      <div><h3>J2</h3><div class="tags v" style="gap:12px"><i class="tg" data-c="power">1|+3V3</i><i class="tg" data-c="boot">2|EN|reset</i><i class="tg" data-c="gpio">3|IO4</i><i class="tg" data-c="gpio">4|IO5</i><i class="tg" data-c="gpio">5|IO6</i><i class="tg" data-c="gpio">6|IO7|shared with D1</i><i class="tg" data-c="ground">7|GND</i><i class="tg" data-c="ground">8|GND</i></div></div>
+      <div><h3>J3</h3><div class="tags v" style="gap:12px"><i class="tg" data-c="gpio">1|IO0</i><i class="tg" data-c="gpio">2|IO1</i><i class="tg" data-c="boot">3|IO2|high at start</i><i class="tg" data-c="gpio">4|IO3</i><i class="tg" data-c="uart">5|TXD|IO21</i><i class="tg" data-c="uart">6|RXD|IO20</i><i class="tg" data-c="ground">7|GND</i><i class="tg" data-c="power">8|VBUS|5 V</i></div></div>
+    </div></div>
+    <div class="side"><figure data-photo="breadboard" style="--h:290px">2.54 mm spacing, so it fits one of these</figure><p class="note rose">J3 pin 8 is 5 V. Keep it away from the 3.3 V pins.</p></div>
+  </div>
+  <aside class="notes">
+    <p>هذه نوافذ البورد على العالم. اطلب منهم أن يجدوا رجلين يجب الحذر منهما.</p>
+    <p>(انقر) التباعد 2.54 ملم، نفس تباعد البريدبورد. (انقر) الرجل 8 على J3 هي 5 فولت مباشرة من USB. لو لمست رجلاً عادية قد تتلف المعالج.</p>
+    <p>والحذر أيضاً من IO2 التي تكلمنا عنها، ومن IO7 المشتركة مع الليد الأحمر.</p>
+  </aside>
+</section>
+
+<section id="erc1" class="live" data-k="Compare with live-2-schematic">
+  <h2>Go home with zero errors</h2>
+  <div class="main">
+    <div class="page ruled"><ol class="num"><li>J1, R1, R2 and U2</li><li>U3 with C1 and C2</li><li>D1, R7, then D2, D3, C7</li><li>J2 and J3</li><li>Inspect → Electrical Rules Checker</li></ol></div>
+    <div class="side"><div class="note mint"><p class="big">0<small>errors</small></p><p>The reference circuit passes ERC.</p></div><p class="note">Tomorrow this page becomes a board.</p></div>
+  </div>
+  <aside class="notes">
+    <p>ارسم أمامهم الأجزاء التي فيها قرار: مقاومتا CC وشريحة الحماية والمنظم. الليدات والهيدرات انسخها من النسخة الجاهزة.</p>
+    <p>شغّل ERC. أخطاء الطلاب هنا هدية: افتحوا أول خطأ واقرؤوه معاً.</p>
+    <p>(انقر) السكيماتك المرجعي نظيف. (انقر) أغلق اليوم بهذه الجملة، وذكّرهم بالفيديوهين.</p>
+  </aside>
+</section>
+
+<!-- ================= DAY 2 ================= -->
+
+<section id="day2" class="dayslide" data-day="2" data-ch="Day 2" data-c="mcu">
+  <p class="k">Today's plan</p>
+  <h2>Day 2: from circuit to factory</h2>
+  <div class="main"><div class="page"><ul class="agenda">
+    <li style="--c:var(--uart)"><b>11</b>Review: ERC and AI<em>15 min</em></li>
+    <li style="--c:var(--boot)"><b>12</b>BOM and footprints<em>20 min</em></li>
+    <li style="--c:var(--gpio)"><b>13</b>The board and its case<em>15 min</em></li>
+    <li style="--c:var(--power)"><b>14</b>Layers and vias<em>10 min</em></li>
+    <li style="--c:var(--mcu)"><b>15</b>Placement<em>25 min</em></li>
+    <li style="--c:var(--paper)"><b>☕</b>Break<em>10 min</em></li>
+    <li style="--c:var(--usb)"><b>16</b>The USB pair<em>15 min</em></li>
+    <li style="--c:var(--uart)"><b>17</b>Routing<em>35 min</em></li>
+    <li style="--c:var(--gpio)"><b>18</b>Copper pour<em>10 min</em></li>
+    <li style="--c:var(--boot)"><b>19</b>Silkscreen and DRC<em>15 min</em></li>
+    <li style="--c:var(--power)"><b>20</b>Factory files, wrap-up<em>20 min</em></li>
+  </ul></div></div>
+  <aside class="notes">
+    <p>أهلاً بكم من جديد. ابدأ بسؤال من واجب أمس: في الفيديوهين، متى تحققوا من عملهم؟</p>
+    <p>أمس انتهينا بدائرة سليمة على الورق. اليوم نحولها إلى شيء يُمسك، وننتهي عند صفحة السعر في JLCPCB بدون أن ندفع.</p>
+    <p>من لم يكمل يفتح live-2-schematic ويبدأ معنا من نفس النقطة.</p>
+  </aside>
+</section>
+
+<!-- 11 Review -->
+<section id="ch11" class="open" data-ch="Review before layout" data-n="11" data-c="uart">
+  <h1>Review before layout</h1><p class="time">15 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>What ERC sees, and what it cannot</li><li>An AI as second reader</li><li>You check the checker</li></ul></div>
+  <div class="side"><figure class="fit" data-img="../images/schematic.svg" data-alt="The full schematic of the course board">Last chance to fix it for free</figure></div></div>
+  <aside class="notes"><p>خطأ في هذه الصفحة يكلف نقرة. نفس الخطأ بعد التصنيع يكلف بورداً وأسبوعاً.</p><p>(انقر) هذه دائرتنا كاملة. سنقرؤها ثلاث مرات: مرة بالبرنامج، ومرة بالذكاء الاصطناعي، ومرة بأعيننا.</p></aside>
+</section>
+
+<section id="erc" data-k="Electrical rules check">
+  <h2>ERC is a spell checker</h2>
+  <div class="main cards">
+    <div class="page"><h3>It catches</h3><ul class="pts"><li>A pin you forgot to connect</li><li>Two outputs fighting on one net</li><li>A power input that nothing feeds</li><li>A label that leads nowhere</li></ul></div>
+    <div class="page"><h3>It cannot catch</h3><ul class="pts"><li>The AMS1117 tab on the wrong net</li><li>51 kΩ where you meant 5.1 kΩ</li><li>A footprint for another part</li><li>A part you never drew</li></ul></div>
+  </div>
+  <p class="end">Good spelling can still tell a wrong story.</p>
+  <aside class="notes">
+    <p>ERC مثل المدقق الإملائي: يجد الكلمة المكتوبة خطأ، لكنه لا يعرف إن كانت الجملة صحيحة.</p>
+    <p>في العمود الأول: إذا اشتكى أن مدخل الطاقة لا يغذيه شيء، نضيف PWR_FLAG لنقول له إن الطاقة تأتي من الكونكتور.</p>
+    <p>(انقر) العمود الثاني كله أخطاء تمر من ERC بصفر أخطاء، وتقتل البورد. لهذا نحتاج مراجعة بشرية.</p>
+  </aside>
+</section>
+
+<section id="opencode" data-k="A second reader">
+  <h2>Ask for page numbers</h2>
+  <div class="main">
+    <div class="page"><p class="who">Prompt for opencode</p><p class="prompt">Read kicad/live-2-schematic.
+Compare each pin of every IC and connector with its datasheet.
+For each problem give: the ref, the pin, what is wrong, and the datasheet page that proves it.
+Do not edit any file.</p></div>
+    <div class="side" style="flex-basis:560px">
+      <p class="note">It can read your files, because they are text.</p>
+      <p class="note mint">A page number lets you check the claim in seconds.</p>
+      <p class="note rose">"Do not edit": you decide what changes.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>opencode أداة ذكاء اصطناعي مفتوحة المصدر تعمل من الطرفية وتقرأ ملفات المشروع. اقرأ الطلب معهم سطراً سطراً.</p>
+    <p>(انقر) تذكرون شريحة الملف النصي أمس؟ هذه فائدتها. (انقر) طلب رقم الصفحة هو أهم سطر: يحوّل الكلام إلى شيء نتحقق منه.</p>
+    <p>(انقر) ونمنعه من التعديل. إن كان الوقت يسمح، شغّلها حية. وإن أخطأ في نقطة، فهذا أفضل درس.</p>
+  </aside>
+</section>
+
+<!-- 12 BOM -->
+<section id="ch12" class="open" data-ch="BOM and footprints" data-n="12" data-c="boot">
+  <h1>BOM and footprints</h1><p class="time">20 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>"10 kΩ" is not a part yet</li><li>Pick what the factory stocks</li><li>Match the pads to the part</li></ul></div>
+  <div class="side"><figure data-photo="capacitor">100 nF, but the wrong body for our pads</figure></div></div>
+  <aside class="notes"><p>على السكيماتك كتبنا "10 كيلو". لو أرسلنا هذا للمصنع سيسأل: أي 10 كيلو؟ أي حجم؟ أي شركة؟</p><p>(انقر) هذا مكثف 100 نانو، نفس القيمة التي نريدها، لكن بأرجل طويلة. بوردنا يحتاج النسخة الصغيرة 0603. القيمة وحدها لا تكفي.</p></aside>
+</section>
+
+<section id="bom" class="bom" data-k="Bill of materials">
+  <h2>The shopping list</h2>
+  <div class="main"><div class="page"><table class="t">
+    <tr><th>Ref</th><th>What</th><th>Footprint</th><th>LCSC number</th></tr>
+    <tr><td>U1</td><td>ESP32-C3-WROOM-02</td><td>RF module</td><td class="mono">C2934560</td></tr>
+    <tr><td>J1</td><td>HRO TYPE-C-31-M-12, 16 pin</td><td>USB-C</td><td class="mono">C165948</td></tr>
+    <tr><td>U2, U3</td><td>USBLC6-2SC6, AMS1117-3.3</td><td>SOT-23-6, SOT-223</td><td class="mono">C7519, C6186</td></tr>
+    <tr><td>D3, D2, D1</td><td>WS2812B, 1N4148W, red LED</td><td>5050, SOD-123, 0603</td><td class="mono">C2761795, C81598, C2286</td></tr>
+    <tr><td>R1 R2</td><td>5.1 kΩ</td><td>0603</td><td class="mono">C23186</td></tr>
+    <tr><td>R3 to R6, R7</td><td>10 kΩ, 1 kΩ</td><td>0603</td><td class="mono">C25804, C21190</td></tr>
+    <tr><td>C1 C4, C2</td><td>10 µF, 22 µF</td><td>0805</td><td class="mono">C15850, C45783</td></tr>
+    <tr><td>C3 C5 C7, C6</td><td>100 nF, 1 µF</td><td>0603</td><td class="mono">C14663, C15849</td></tr>
+    <tr><td>SW1 SW2, J2 J3</td><td>TL3342 buttons, 1×8 headers</td><td>SMD, 2.54 mm</td><td class="no">none yet</td></tr>
+  </table></div></div>
+  <p class="end" style="top:40px;width:700px">Type them all at once: Symbol Fields Table.</p>
+  <aside class="notes">
+    <p>هذه قائمة المشتريات. العمود الأخير هو الأهم: رقم LCSC يحدد قطعة واحدة بالضبط، بلا أي التباس.</p>
+    <p>(انقر) لا تفتح القطع واحدة واحدة. جدول Symbol Fields Table في KiCad يعرضها كلها، فتكتب الأرقام كأنك في Excel.</p>
+    <p>السطر الأخير بلا أرقام: الأزرار والهيدرات. اسألهم: نبحث عن بديل في LCSC، أم نلحمها بأيدينا؟ الجوابان صحيحان.</p>
+  </aside>
+</section>
+
+<section id="parts" data-k="Basic or extended">
+  <h2>Eat from the open buffet</h2>
+  <div class="main">
+    <div class="page"><h3>Basic parts</h3><p>Already loaded on the machines. No extra fee. Most plain resistors, capacitors and LEDs are here.</p>
+      <h3 style="margin-top:52px">Extended parts</h3><p>Loaded just for you, usually for a small fee per part type. Fine for the module and the socket, a waste for a resistor.</p></div>
+    <div class="side"><figure data-photo="smt-line" style="--h:300px">An assembly line: reels of parts wait on the machine</figure><p class="note rose">Compare the footprint with the datasheet drawing. Every time.</p></div>
+  </div>
+  <aside class="notes">
+    <p>تشبيه: البوفيه المفتوح جاهز أمامك، والطلب الخاص يحتاج أن يحضّره المطبخ لك.</p>
+    <p>(انقر) انظروا إلى البكرات على الماكينة. القطع الأساسية موجودة دائماً، أما الخاصة فيجب أن يركّبها عامل.</p>
+    <p>(انقر) تحذير أهم من السعر: قارن الفوتبرنت مع رسم الداتاشيت. الرسوم والمخزون تتغير، فتأكد منها في يوم الطلب.</p>
+  </aside>
+</section>
+
+<!-- 13 Case -->
+<section id="ch13" class="open" data-ch="The board and its case" data-n="13" data-c="gpio">
+  <h1>The board and its case</h1><p class="time">15 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>The case is chosen first</li><li>What it decides for you</li><li>Talking to a mechanical engineer</li></ul></div>
+  <div class="side"><figure data-photo="caliper">The tool both engineers share</figure></div></div>
+  <aside class="notes"><p>كثيرون يرسمون البورد ثم يبحثون عن علبة، فلا يجدون. نحن نعكس الترتيب.</p><p>(انقر) القدمة: أداة يفهمها مهندس الكهرباء ومهندس الميكانيك معاً.</p></aside>
+</section>
+
+<section id="case" data-k="Case first">
+  <h2>Four things you do not choose</h2>
+  <div class="main">
+    <div class="page"><ol class="num"><li>The outline, and how round the corners are</li><li>Where the screws go, and how big they are</li><li>How tall a part may be, above and below</li><li>Where the USB plug and the buttons come out</li></ol></div>
+    <div class="side" style="flex-basis:600px"><div class="note"><p><b>Example: Takachi</b></p><p>A Japanese case maker. Each case has drawings and a 3D model.</p><p class="mono" style="margin-top:12px">takachi-enclosure.com</p></div><p class="note mint">Pick the case, then draw the board to fit it.</p></div>
+  </div>
+  <aside class="notes">
+    <p>أربعة قرارات تأخذها العلبة عنك. إذا عرفتها مبكراً وفرت على نفسك إعادة العمل.</p>
+    <p>(انقر) افتح موقع Takachi واختر علبة صغيرة، وأرِهم الرسومات والنموذج ثلاثي الأبعاد. (انقر) العلبة أولاً، ثم إطار البورد.</p>
+  </aside>
+</section>
+
+<section id="mech" class="low" data-k="Two engineers, one board">
+  <h2>Pass it back and forth</h2>
+  <div class="main cards">
+    <div class="page"><h3>1. You</h3><p>Draw the outline, the holes and the connectors in KiCad.</p></div>
+    <div class="page"><h3>2. STEP</h3><p>File → Export → STEP. The board becomes a 3D part.</p></div>
+    <div class="page"><h3>3. They</h3><p>Drop it into the case and look for what hits what.</p></div>
+    <div class="page"><h3>4. Back</h3><p>"Move this hole 2 mm. That part is too tall."</p></div>
+  </div>
+  <p class="end">Agree on the outline before routing. After it, every change hurts.</p>
+  <aside class="notes">
+    <p>مثّل الحوار بصوتين: أنت ترسل ملف STEP، والمهندس الميكانيكي يرد: هذا الثقب يصطدم، وهذه القطعة عالية.</p>
+    <p>الدورة قد تتكرر مرتين أو ثلاثاً، وهذا طبيعي.</p>
+    <p>(انقر) المهم: ننهي هذا الحوار قبل التوجيه. تحريك ثقب بعد التوجيه قد يعني إعادة رسم ربع المسارات.</p>
+  </aside>
+</section>
+
+<!-- 14 Layers -->
+<section id="ch14" class="open" data-ch="Layers and vias" data-n="14" data-c="power">
+  <h1>Layers and vias</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>What is inside the green plate</li><li>Four numbers to remember</li><li>When two layers are not enough</li></ul></div>
+  <div class="side"><figure data-photo="etched">A board etched by hand</figure></div></div>
+  <aside class="notes"><p>ما هذه القطعة الخضراء أصلاً؟ لوح من الألياف الزجاجية عليه نحاس.</p><p>(انقر) بورد مصنوع يدوياً. انظروا إلى السلك المضاف فوقه: صانعه احتاج أن يعبر فوق مسارات أخرى. الطبقة الثانية تحل هذه المشكلة.</p></aside>
+</section>
+
+<section id="stack" data-k="Cross-section">
+  <h2>A copper sandwich</h2>
+  <div class="main">
+    <div class="page graph"><svg class="dia" viewBox="0 30 900 420" style="width:100%" role="img" aria-label="Cross-section of a 2-layer board: silkscreen, solder mask, top copper, 1.6 mm FR-4 core, bottom copper, solder mask, with a plated via through it">
+      <g stroke="#080808" stroke-width="2"><rect x="0" y="100" width="560" height="16" fill="#fff"/><rect x="0" y="116" width="560" height="14" fill="#2f7d5a"/><rect x="0" y="148" width="560" height="250" fill="#d8cfae"/><rect x="0" y="416" width="560" height="14" fill="#2f7d5a"/>
+      <g fill="#ffb238"><rect x="40" y="130" width="160" height="18"/><rect x="300" y="130" width="100" height="18"/><rect x="60" y="398" width="200" height="18"/><rect x="330" y="398" width="80" height="18"/><rect x="430" y="122" width="100" height="26"/><rect x="430" y="398" width="100" height="26"/><rect x="455" y="122" width="50" height="302"/></g><rect x="465" y="118" width="30" height="310" fill="#fffdf6"/></g>
+      <path class="grid" d="M560 108H620L660 50H700M560 123H620L660 110H700M200 139H620L660 170H700M560 273H700M560 407H620L660 360H700M560 423H620L660 430H700M480 116V70"/>
+      <text x="712" y="62">Silkscreen</text><text x="712" y="120">Solder mask</text><text x="712" y="180">F.Cu, 35 µm</text><text x="712" y="284">FR-4, 1.6 mm</text><text x="712" y="370">B.Cu</text><text x="712" y="440">Solder mask</text><text x="452" y="62">via</text>
+    </svg></div>
+    <div class="side" style="flex-basis:560px">
+      <p class="note"><b>2 layers, 1.6 mm:</b> the usual, cheap choice</p>
+      <p class="note mint"><b>Via 0.6 / 0.3 mm:</b> pad and hole. <b>Clearance 0.15 mm.</b></p>
+      <p class="note rose"><b>4 layers?</b> For USB 3, DDR, dense BGAs, or a full ground plane.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>مثل الساندويتش: الخبز هو FR-4، والنحاس على الوجهين، وفوقه الماسك الأخضر الذي يحميه، ثم الكتابة البيضاء.</p>
+    <p>(انقر) أرقامنا: طبقتان وسماكة 1.6 ملم. (انقر) الـ via أنبوب نحاسي يصل الوجهين: حلقته 0.6 وثقبه 0.3. وأقل مسافة بين نحاسين 0.15.</p>
+    <p>(انقر) متى أربع طبقات؟ عند السرعات العالية، أو الشرائح الكثيفة، أو عندما نحتاج أرضياً كاملاً. بوردنا لا يحتاج.</p>
+  </aside>
+</section>
+
+<!-- 15 Placement -->
+<section id="ch15" class="open" data-ch="Placement" data-n="15" data-c="mcu">
+  <h1>Placement</h1><p class="time">25 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Most of the layout happens here</li><li>Who goes first</li><li>A quiet corner for the antenna</li></ul></div>
+  <div class="side"><figure class="fit" data-img="img/board-hero.webp">Every part found its seat</figure></div></div>
+  <aside class="notes"><p>التوزيع مثل ترتيب المقاعد في عرس: إذا جلس كل شخص بجانب من يعرفه، تسير الأمور وحدها.</p><p>(انقر) هذه هي النتيجة. الآن نرى كيف وصلنا إليها خطوة خطوة.</p></aside>
+</section>
+
+<section id="steps" data-build="steps" data-k="Who goes first">
+  <h2>Seat them in this order</h2>
+  <div class="main"><div class="page" style="padding:20px 26px"><div class="steps"></div></div></div>
+  <aside class="notes">
+    <p>أولاً من لا خيار له: الكونكتور والأزرار والهيدرات، لأن العلبة قررت مكانها.</p>
+    <p>ثانياً الضيف الكبير: الموديول، وهوائيه على الحافة. ثم المنظم مع مكثفيه، ثم مكثفات الفصل بجانب أرجلها. والبقية تملأ الفراغ.</p>
+    <p>إن اضطررت لتغيير شيء، ارجع خطوة واحدة ولا تبدأ من الصفر.</p>
+  </aside>
+</section>
+
+<section id="antenna" data-k="Antenna keep-out">
+  <h2>The antenna hates copper</h2>
+  <div class="main">
+    <div class="page graph" style="align-items:center"><svg class="iso" data-hl="U1" data-keep role="img" aria-label="The board with the module lit and the area under its antenna marked as keep-out" style="height:620px"></svg></div>
+    <div class="side" style="flex-basis:600px">
+      <p class="note">The red zone stays empty, on <b>every</b> layer.</p>
+      <p class="note mint">Put the antenna at the edge, looking out.</p>
+      <p class="note rose">No tall or metal parts beside it. The datasheet gives the size.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>جرّب أن تتكلم ويدك على فمك. هذا ما يفعله النحاس بالهوائي.</p>
+    <p>(انقر) المنطقة الحمراء فارغة على كل الطبقات. في KiCad نرسمها كـ Rule Area، فلا يدخلها النحاس حتى عند ملء الأرضي.</p>
+    <p>(انقر) الهوائي على الحافة وينظر إلى الخارج. (انقر) ولا شيء معدني بجانبه. الأبعاد الدقيقة في الداتاشيت.</p>
+  </aside>
+</section>
+
+<section id="near" data-k="Close neighbours">
+  <h2>These cannot live apart</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><th>Who</th><th>Lives next to</th><th>Because</th></tr>
+      <tr><td><i class="tg" data-c="mcu">C4 C5</i></td><td>U1 pin 1</td><td>current bursts need a short path</td></tr>
+      <tr><td><i class="tg" data-c="usb">U2</i></td><td>the USB-C socket</td><td>static must stop at the door</td></tr>
+      <tr><td><i class="tg" data-c="usb">R1 R2</i></td><td>the CC pins</td><td>short and simple</td></tr>
+      <tr><td><i class="tg" data-c="power">C1 C2</i></td><td>U3 in and out</td><td>it keeps the regulator stable</td></tr>
+      <tr><td><i class="tg" data-c="gpio">C7</i></td><td>D3 supply pin</td><td>the RGB LED eats in pulses</td></tr>
+    </table></div>
+    <div class="side" style="flex-basis:460px"><figure data-part="U3 C1 C2" data-box="416x330">C1 and C2 hug U3</figure><p class="note">The rest can move.</p></div>
+  </div>
+  <aside class="notes">
+    <p>كل سطر هنا شرحنا سببه أمس. اقرأ العمود الأول والثاني، ودعهم يقولون السبب.</p>
+    <p>(انقر) مثال من بوردنا: المكثفان ملاصقان للمنظم. (انقر) أما مقاومات الرفع مثلاً فمكانها مرن، نضعها حيث يوجد فراغ.</p>
+  </aside>
+</section>
+
+<section id="live3" class="live" data-k="Open live-2-schematic">
+  <h2>Drop the parts on the board</h2>
+  <div class="main">
+    <div class="page ruled"><ol class="num"><li><kbd>F8</kbd> update PCB from schematic</li><li>Edge.Cuts: a 30 × 50 mm outline</li><li>The fixed parts, then U1</li><li>Power, decoupling, the rest</li><li>Turn parts until fewer lines cross</li></ol></div>
+    <div class="side"><figure class="fit" data-img="img/board-top.webp" style="--h:400px">Aim for this</figure><p class="note">Finished copy: live-3-placed</p></div>
+  </div>
+  <aside class="notes">
+    <p>اضغط F8: كل القطع تنزل كومة واحدة، وبينها خيوط رفيعة. هذه الخيوط هي الـ ratsnest، وتقول لنا من يريد أن يكون قرب من.</p>
+    <p>ارسم الإطار، وضع القطع الثابتة والموديول أمامهم. الباقي من النسخة الجاهزة حتى لا يضيع الوقت.</p>
+    <p>(انقر) هذا هدفنا. (انقر) والنسخة الجاهزة هنا. السر: دوّر القطعة وراقب الخيوط، كلما قل التقاطع سهل التوجيه.</p>
+  </aside>
+</section>
+
+<section id="break2" class="break" data-bg="boot" data-k="Ten minutes">
+  <h2>Rest your mouse hand</h2>
+  <div class="main">
+    <div class="page graph"><div class="timer" data-min="10"><div class="clock">10:00</div><button type="button">Start timer</button></div></div>
+    <div class="side" style="flex-basis:520px"><figure class="now" data-photo="coffee-2" style="--h:360px">Refill time</figure><p class="note now sky">Next: tracks, copper, checks, factory.</p></div>
+  </div>
+  <aside class="notes"><p>آخر استراحة. بعدها نوجّه المسارات وننهي البورد.</p><p>افتح live-3-placed الآن حتى تكون جاهزاً.</p></aside>
+</section>
+
+<!-- 16 USB pair -->
+<section id="ch16" class="open" data-ch="The USB pair" data-n="16" data-c="usb">
+  <h1>The USB pair</h1><p class="time">15 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Two wires carry one message</li><li>How to keep them together</li><li>Why they go first</li></ul></div>
+  <div class="side"><figure data-photo="traces">Tracks that travel in step</figure></div></div>
+  <aside class="notes"><p>نبدأ التوجيه بأصعب مسارين: D+ و D−.</p><p>(انقر) بورد آخر، ومساراته تسير جنباً إلى جنب وتنعطف معاً. هذا ما نريده.</p></aside>
+</section>
+
+<section id="pair" data-k="D+ and D−">
+  <h2>Walk them side by side</h2>
+  <div class="main">
+    <div class="page graph"><svg class="dia" viewBox="0 70 800 330" style="width:100%" role="img" aria-label="Cross-section of two tracks side by side above a ground plane, with width w, gap s and height h marked">
+      <g stroke="#080808" stroke-width="2.5"><rect x="0" y="330" width="800" height="22" fill="#ffb238"/><rect x="0" y="200" width="800" height="130" fill="#d8cfae"/><rect x="250" y="178" width="110" height="22" fill="#7658ff"/><rect x="440" y="178" width="110" height="22" fill="#7658ff"/></g>
+      <path class="grid" d="M250 150H360M440 150H550M360 120H440M600 200V330"/><text x="294" y="138">w</text><text x="392" y="108">s</text><text x="620" y="275">h</text><text x="282" y="240">D+</text><text x="472" y="240">D−</text><text class="sm" x="10" y="388">ground on the other layer</text></svg></div>
+    <div class="side" style="flex-basis:620px">
+      <p class="note"><kbd>6</kbd> routes both at once: same length, same layer</p>
+      <p class="note mint">Straight through U2, no vias if you can, solid ground below</p>
+      <p class="note rose">w, s and h set the impedance. Real 90 Ω: ask the factory's calculator.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>المستقبل لا يقرأ كل سلك وحده، بل الفرق بينهما. فإذا أصاب تشويش السلكين معاً، يختفي عند الطرح. لهذا يجب أن يبقيا متلاصقين.</p>
+    <p>(انقر) المفتاح 6 يرسم الاثنين معاً، لأننا أمس سمّيناهما بـ + و −. (انقر) نمر عبر U2 مباشرة، وتحتهما أرضي متصل.</p>
+    <p>(انقر) على بورد سماكته 1.6 الأرضي بعيد، فنحتاج مسارات عريضة جداً لنصل إلى 90 أوم. لا ندّعي ذلك هنا، وسرعة 12 ميغابت لا تحتاجه.</p>
+  </aside>
+</section>
+
+<!-- 17 Routing -->
+<section id="ch17" class="open" data-ch="Routing" data-n="17" data-c="uart">
+  <h1>Routing</h1><p class="time">35 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Wide roads, narrow roads</li><li>Eight more keys</li><li>The hard ones first</li></ul></div>
+  <div class="side"><figure class="fit" data-img="img/F_Cu.svg">Top copper, finished</figure></div></div>
+  <aside class="notes"><p>الجزء الذي ينتظره الجميع. من يحب ألعاب الألغاز سيحب هذا الفصل.</p><p>(انقر) هذه طبقة النحاس العلوية بعد الانتهاء. سنرسم أهم مساراتها معاً.</p></aside>
+</section>
+
+<section id="widths" data-k="Net classes">
+  <h2>Power needs a wider road</h2>
+  <div class="main">
+    <div class="page"><table class="t">
+      <tr><th>Class</th><th>Which nets</th><th>Track</th><th>Gap</th></tr>
+      <tr><td><i class="tg" data-c="uart">Default</i></td><td>every signal</td><td>0.2 mm</td><td>0.15 mm</td></tr>
+      <tr><td><i class="tg" data-c="power">Power</i></td><td>+3V3, VBUS, /VLED</td><td class="yes">0.4 mm</td><td>0.15 mm</td></tr>
+    </table><p style="margin-top:50px">Set it once in <mark>Board Setup → Net Classes</mark>. KiCad then picks the width while you route.</p></div>
+    <div class="side"><p class="note">0.4 mm in 1 oz outer copper carries about 1 A and stays cool.</p><p class="note mint">We need less than half of that.</p><p class="note rose">Drew it thinner by mistake? DRC stays quiet, so look.</p></div>
+  </div>
+  <aside class="notes">
+    <p>مثل الشوارع: الطريق السريع عريض لأن المرور كثيف، والحارة ضيقة ويكفيها ذلك.</p>
+    <p>(انقر) مسار 0.4 يحمل حوالي أمبير بارتفاع حرارة صغير. (انقر) ونحن أقل من نصف هذا. (انقر) انتبه: لو رسمت مساراً أرفع من صنفه، مثلاً 0.21 بدل 0.4، لا يشتكي DRC ما دام فوق الحد الأدنى للبورد. جربنا ذلك على بوردنا. راجع مسارات الطاقة بعينك، أو أضف قاعدة خاصة في Custom Rules.</p>
+  </aside>
+</section>
+
+<section id="keys-pcb" class="low" data-k="Your left hand, day two">
+  <h2>Eight keys build the board</h2>
+  <div class="main"><div class="page"><div class="keys">
+    <div><kbd>X</kbd>Route a track</div><div><kbd>F8</kbd>Pull in the schematic</div>
+    <div><kbd>6</kbd>Route a pair</div><div><kbd>R</kbd>Rotate a part</div>
+    <div><kbd>V</kbd>Via: change layer</div><div><kbd>F</kbd>Flip to the other side</div>
+    <div><kbd>D</kbd>Drag a track</div><div><kbd>B</kbd>Refill the copper</div>
+  </div></div></div>
+  <p class="end">Most used today: X, then V in the middle of a track.</p>
+  <aside class="notes">
+    <p>نفس فكرة أمس: المؤشر فوق الشيء ثم الحرف.</p>
+    <p>جرّب D أمامهم: يسحب المسار ويبقي الزوايا نظيفة، بدل أن تمسحه وترسمه من جديد. و B بعد كل تعديل ليُعاد ملء النحاس.</p>
+    <p>(انقر) الحركة الأساسية: X لتبدأ، و V وأنت في منتصف الطريق لتنزل إلى الطبقة الأخرى، ثم تكمل.</p>
+  </aside>
+</section>
+
+<section id="order" data-k="The plan">
+  <h2>Hard ones first, ground last</h2>
+  <div class="main">
+    <div class="page"><ol class="num"><li>D+ and D−, together</li><li>VBUS, +3V3 and VLED, wide</li><li>EN and IO9, short and clean</li><li>All the other signals</li><li>Ground, as one big pour</li></ol></div>
+    <div class="side" style="flex-basis:860px;flex-direction:row;align-items:center;justify-content:space-between">
+      <figure class="fit" data-img="img/F_Cu.svg" style="width:410px;--h:520px">Top</figure>
+      <figure class="fit" data-img="img/B_Cu.svg" style="width:410px;--h:520px">Bottom</figure>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>لماذا الصعب أولاً؟ لأن البورد الآن فارغ، والطريق الأقصر ما زال مفتوحاً. لو تركنا USB للنهاية لاضطر أن يلف حول الجميع.</p>
+    <p>(انقر) الطبقة العلوية بعد الانتهاء. (انقر) والسفلية. فيهما معاً 294 مقطع مسار و 202 via، ومعظم الـ vias فقط لربط الأرضي بين الوجهين.</p>
+  </aside>
+</section>
+
+<section id="live4" class="live" data-k="Open live-3-placed">
+  <h2>Draw the first tracks</h2>
+  <div class="main">
+    <div class="page ruled"><ol class="num"><li><kbd>6</kbd> D+ and D−, through U2</li><li><kbd>X</kbd> VBUS to U3 and D2</li><li><kbd>X</kbd> +3V3 past C4, C5 to pin 1</li><li>A few signals, <kbd>V</kbd> to change layer</li><li>Open the finished board</li></ol></div>
+    <div class="side"><figure data-img="img/kicad-pcb.webp" style="--h:330px">The finished routing</figure><p class="note">Full project: kicad/full</p></div>
+  </div>
+  <aside class="notes">
+    <p>ارسم ببطء وتكلم أثناء الرسم. عند 3.3 فولت توقف وأشر: المسار يمر بالمكثفين أولاً ثم يصل إلى الرجل 1.</p>
+    <p>أظهر خطأ متعمداً: ارسم مساراً طويلاً ملتفاً، ثم امسحه وارسم الأقصر. سيتذكرون هذا أكثر.</p>
+    <p>(انقر) لن نرسم كل شيء. (انقر) افتح kicad/full واختر ثلاثة مسارات واسأل: لماذا مر من هنا؟</p>
+  </aside>
+</section>
+
+<!-- 18 Copper pour -->
+<section id="ch18" class="open" data-ch="Copper pour" data-n="18" data-c="gpio">
+  <h1>Copper pour</h1><p class="time">10 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Ground everywhere there is room</li><li>Sew the two sides together</li><li>Hunt for lonely islands</li></ul></div>
+  <div class="side"><figure class="fit" data-img="img/B_Cu.svg">Bottom copper: nearly all ground</figure></div></div>
+  <aside class="notes"><p>لم نرسم أي مسار أرضي حتى الآن. الآن نرسمه كله بحركة واحدة.</p><p>(انقر) الطبقة السفلية: كل هذه المساحة أرضي تقريباً.</p></aside>
+</section>
+
+<section id="pour" data-k="Ground zones">
+  <h2>Paint the rest with ground</h2>
+  <div class="main">
+    <div class="page"><ol class="num"><li>Draw a GND zone on F.Cu and on B.Cu</li><li>Add stitching vias between the two</li><li><kbd>B</kbd> refill after every change</li><li>Delete islands that touch nothing</li><li>Keep the antenna zone empty</li></ol></div>
+    <div class="side"><figure class="fit" data-img="img/board-top.webp" style="--h:400px">The small dots are vias</figure><p class="note mint">Current goes home by the shortest way.</p></div>
+  </div>
+  <aside class="notes">
+    <p>مثل أداة الدلو في برامج الرسم: تحدد المساحة، و KiCad يملؤها ويترك المسافة حول كل مسار.</p>
+    <p>(انقر) النقاط الصغيرة هي vias تخيط الوجهين معاً. (انقر) كل تيار يخرج يجب أن يعود، وكلما كان طريق العودة أقصر قل التشويش.</p>
+    <p>أكثر خطأ: تعديل مسار ونسيان B. النحاس على الشاشة يصبح قديماً.</p>
+  </aside>
+</section>
+
+<!-- 19 Silkscreen and DRC -->
+<section id="ch19" class="open" data-ch="Silkscreen and DRC" data-n="19" data-c="boot">
+  <h1>Silkscreen and DRC</h1><p class="time">15 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Write for a tired human</li><li>The last automatic check</li><li>No warning goes unread</li></ul></div>
+  <div class="side"><figure data-part="SW1" data-pad="2.4" data-box="636x380">One word saves a question</figure></div></div>
+  <aside class="notes"><p>البورد يعمل على الورق. بقي أن نجعله مفهوماً، ثم نفحصه مرة أخيرة.</p><p>(انقر) كلمة واحدة بجانب الزر، ولن يسألك أحد أي زر هو RESET.</p></aside>
+</section>
+
+<section id="silk" data-k="Silkscreen">
+  <h2>Labels for 2 a.m.</h2>
+  <div class="main">
+    <div class="page"><ul class="pts"><li>RESET and BOOT, by name</li><li>A name for every header pin</li><li>Pin 1, and which way the LEDs go</li><li>The board's name and version</li><li>Never on a pad, at least 1 mm tall</li></ul></div>
+    <div class="side"><figure class="fit" data-img="img/film-F_Silkscreen.svg" data-alt="Top silkscreen layer of the finished board" style="--h:400px">Our top silkscreen</figure><p class="note">Look again: ours has no version number. Add one.</p></div>
+  </div>
+  <aside class="notes">
+    <p>تخيل نفسك الساعة الثانية ليلاً، والبورد لا يعمل، وأنت لا تتذكر أي رجل هي الأرضي. اكتب لهذا الشخص.</p>
+    <p>(انقر) طبقة الكتابة عندنا وحدها. ابحثوا فيها عن الرجل 1.</p>
+    <p>(انقر) سؤال لهم قبل النقر: ماذا ينقص بوردنا؟ رقم النسخة! نسيناه، فأضيفوه أنتم. عندما يكون في الدرج ثلاث نسخ متشابهة، هذا السطر ينقذك. والمصنع يحتاج نصاً بارتفاع 1 ملم تقريباً على الأقل.</p>
+  </aside>
+</section>
+
+<section id="drc" class="low" data-k="Design rules check">
+  <h2>Our real DRC report</h2>
+  <div class="main cards">
+    <div class="page"><h3>Unconnected</h3><p class="big">0</p><p>Every net arrives where it should.</p></div>
+    <div class="page"><h3>Not as drawn</h3><p class="big">0</p><p>Board and schematic agree.</p></div>
+    <div class="page"><h3>Warnings</h3><p class="big">5</p><p>Silkscreen close to the board edge.</p></div>
+  </div>
+  <p class="end">Fix each warning, or write down why it is fine.</p>
+  <aside class="notes">
+    <p>هذه أرقام حقيقية من البورد المرجعي. صفر وصفر ممتاز، فماذا عن الخمسة؟</p>
+    <p>كتابة قريبة من الحافة، والمصنع قد يقص طرف الحرف. ليست خطيرة، لكننا عرفنا ذلك لأننا قرأناها.</p>
+    <p>(انقر) القاعدة: إما أن تصلح، أو تكتب لماذا هو مقبول. شغّل DRC حياً، واضغط على تحذير ليأخذك KiCad إلى مكانه.</p>
+  </aside>
+</section>
+
+<!-- 20 Factory files -->
+<section id="ch20" class="open" data-ch="Factory files" data-n="20" data-c="power">
+  <h1>Factory files</h1><p class="time">20 min</p>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Gerbers and drill files</li><li>What to place, and where</li><li>JLCPCB, up to the price</li></ul></div>
+  <div class="side"><figure data-photo="panel">Boards often travel as a panel</figure></div></div>
+  <aside class="notes"><p>آخر فصل: نترجم عملنا إلى لغة يفهمها المصنع.</p><p>(انقر) المصانع تجمع عدة بوردات في لوح واحد ثم تفصلها. نحن نرسل بورداً واحداً، والمصنع يتولى الباقي.</p></aside>
+</section>
+
+<section id="gerbers" data-k="For the bare board">
+  <h2>One file for each layer</h2>
+  <div class="main">
+    <div class="page"><div class="tags v" style="gap:20px">
+      <i class="tg" data-c="power">F.Cu, B.Cu|the copper</i><i class="tg" data-c="gpio">F.Mask, B.Mask|solder mask</i><i class="tg" data-c="ground">F.Silkscreen, B.Silkscreen|the text</i>
+      <i class="tg" data-c="boot">F.Paste|solder paste, for assembly</i><i class="tg" data-c="uart">Edge.Cuts|the outline</i><i class="tg" data-c="usb">.drl|the holes, plated or not</i></div>
+      <p style="margin-top:40px">File → Fabrication Outputs. Then <mark>zip the folder</mark>.</p></div>
+    <div class="side" style="flex-basis:760px">
+      <div class="note"><p>Or two commands:</p><p class="mono" style="font-size:27px;margin-top:10px">kicad-cli pcb export gerbers -o gerbers/ board.kicad_pcb</p><p class="mono" style="font-size:27px;margin-top:14px">kicad-cli pcb export drill -o gerbers/ board.kicad_pcb</p></div>
+      <p class="note mint">JLCPCB publishes its KiCad settings. Follow them.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>تخيل أنك تطبع صورة بعدة ألوان، وكل لون على ورقة شفافة وحده. هذه هي ملفات Gerber: ورقة لكل طبقة، وملف للثقوب.</p>
+    <p>(انقر) من يحب الطرفية: أمران فقط، ومفيدان عندما تكرر التصدير كثيراً. (انقر) واتبع إعدادات JLCPCB المنشورة لـ KiCad حتى لا تخمّن.</p>
+  </aside>
+</section>
+
+<section id="cpl" data-k="For assembly">
+  <h2>What, where and which way</h2>
+  <div class="main">
+    <div class="page"><h3>BOM: what</h3><p class="mono">Comment, Designator, Footprint, LCSC</p><p>One row per part type. The LCSC number leaves no doubt.</p>
+      <h3 style="margin-top:50px">CPL: where</h3><p class="mono">Designator, Mid X, Mid Y, Layer, Rotation</p><p>Fabrication Outputs → Component Placement.</p></div>
+    <div class="side"><figure data-photo="reflow" style="--h:270px">A reflow oven melts all the joints together</figure><p class="note rose">Check every rotation in the preview. "0°" can differ between KiCad and the factory.</p></div>
+  </div>
+  <aside class="notes">
+    <p>إذا أردنا أن يركّب المصنع القطع، نجيبه عن ثلاثة أسئلة: أي قطعة؟ أين؟ وبأي اتجاه؟</p>
+    <p>(انقر) بعد وضع القطع يدخل البورد هذا الفرن، فيذوب اللحام كله مرة واحدة. أي قطعة معكوسة ستُلحم معكوسة.</p>
+    <p>(انقر) لهذا نراجع الزوايا في المعاينة، وخاصة الموديول والكونكتور والدايودات والليدات.</p>
+  </aside>
+</section>
+
+<section id="jlc" data-k="JLCPCB">
+  <h2>Go to the price, then stop</h2>
+  <div class="main">
+    <div class="page"><ol class="num"><li>Upload the Gerber zip</li><li>Check it reads 30 × 50 mm, 2 layers</li><li>Pick 1.6 mm, a colour, a finish</li><li>Turn on PCB Assembly, add BOM and CPL</li><li>Match the parts, check the rotations</li><li>Read the price</li></ol></div>
+    <div class="side" style="flex-basis:540px"><div class="note rose"><p class="big" style="font-size:150px">STOP</p><p>Nobody pays today. We order nothing in this course.</p></div><p class="note">LCSC sells the parts. JLCPCB makes the board.</p></div>
+  </div>
+  <aside class="notes">
+    <p>افتح الموقع وارفع الملف أمامهم. أول ما ننظر إليه: هل قرأ المقاس وعدد الطبقات صحيحاً؟ إن لم يفعل، فالمشكلة في ملفاتنا.</p>
+    <p>اختر السماكة واللون والتشطيب، ثم فعّل التركيب وارفع الملفين. راجعوا معاً كل قطعة وزاويتها.</p>
+    <p>(انقر) نتوقف عند السعر. لا دفع ولا طلب في هذه الدورة. (انقر) وللتذكير: موقعان من نفس المجموعة، واحد للقطع وواحد للبورد.</p>
+  </aside>
+</section>
+
+<section id="wrap" class="low" data-k="Two days later">
+  <h2>You can do this now</h2>
+  <div class="main cards">
+    <div class="page"><h3>Read</h3><p>a datasheet: volts, pins, start-up, layout</p></div>
+    <div class="page"><h3>Draw</h3><p>a circuit where each part has a reason</p></div>
+    <div class="page"><h3>Build</h3><p>a board: place, route, pour, check</p></div>
+    <div class="page"><h3>Send</h3><p>a factory exactly what it needs</p></div>
+  </div>
+  <p class="end">This week: finish the board alone. The files are yours.</p>
+  <aside class="notes">
+    <p>اطلب من كل شخص أن يقول شيئاً واحداً تعلمه ولم يكن يعرفه قبل يومين.</p>
+    <p>أربعة أفعال: اقرأ، ارسم، ابنِ، أرسل. هذه هي المهنة كلها.</p>
+    <p>(انقر) الواجب الحقيقي: أكمل البورد وحدك هذا الأسبوع قبل أن تنسى. التسجيل والملفات معكم. ويمكنك أن تذكر مشروعك القادم هنا.</p>
+  </aside>
+</section>
+
+<section id="end" class="bare" data-bg="boot">
+  <h1 class="at" style="left:100px;top:130px;font-size:200px;line-height:1.08;text-shadow:6px 6px 0 var(--paper)">Now make<br>your own</h1>
+  <img class="cut" src="deck2/cut.webp" alt="The finished ESP32-C3 USB-C board" style="left:1040px;top:130px;width:830px;rotate:4deg">
+  <p class="note at" style="left:110px;top:640px;width:760px;--r:-1.5deg;background-color:var(--paper)">Someone once drew every board you own. Next time, it can be you.</p>
+  <p class="note mint at" style="left:480px;top:860px;--r:2deg">Thank you. Questions?</p>
+  <aside class="notes">
+    <p>اشكرهم على يومين من التركيز، وافتح باب الأسئلة.</p>
+    <p>ذكّرهم أين يجدون التسجيل والملفات، وكيف يتواصلون معك عندما يعلقون.</p>
+    <p>الصور من مصورين نشروها برخص مفتوحة، وأسماؤهم تحت كل صورة.</p>
+  </aside>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/notes.js"></script>
+<script src="deck2/credits.js"></script>
+<script src="deck2/deck2.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

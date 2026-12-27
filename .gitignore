@@ -1,0 +1,25 @@
+# Only the new deck and the files it uses are published.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/images/
+/images/*
+!/images/schematic.svg
+!/slides/
+/slides/*
+!/slides/deck2.html
+!/slides/deck2/
+!/slides/deck.js
+!/slides/vendor/
+!/slides/img/
+/slides/img/*
+!/slides/img/B_Cu.svg
+!/slides/img/board-hero.webp
+!/slides/img/board-top.webp
+!/slides/img/F_Cu.svg
+!/slides/img/film-F_Silkscreen.svg
+!/slides/img/kicad-pcb.webp
+!/slides/img/kicad-schematic.webp
+!/slides/img/sch-regulator.svg
+!/slides/img/sch-reset.svg
