@@ -64,7 +64,6 @@ section > .k .pill { background: var(--gpio); color: var(--ink); border: 4px sol
 figure img { display: block; width: 100%; height: var(--h, 300px); object-fit: cover; }
 figure.fit img { object-fit: contain; }
 figcaption { font: 700 36px/1.12 Ga, Ar; margin-top: 10px; }
-figcaption small { display: block; font: 500 19px/1.3 Ar; color: var(--soft); margin-top: 4px; }
 [data-part] > i { display: block; background-image: url(../img/board-top.webp); background-repeat: no-repeat; }
 .cut { filter: drop-shadow(12px 14px 0 var(--ink)); position: absolute; }
 
@@ -148,3 +147,18 @@ html.reveal-print .reveal * { animation: none !important; transition: none !impo
 .nok > .k { display: none; } .labels .tg span { font-size: 25px; padding: 0 9px; } td:first-child mark { white-space: nowrap; }
 .page:not(.ruled) > :is(ol, ul):only-child:not(.agenda) { font-size: 54px; gap: 32px; }
 .bom .page { font-size: 34px; padding: 26px 40px 14px; } .bom table.t :is(td, th) { padding: .16em .4em; } .bom table.t .mono { font-size: 27px; } .z { z-index: 1; }
+
+/* Links that look like buttons, picture cards, cheat sheet */
+.btn { display: inline-block; align-self: flex-start; font: 400 34px/1 An; text-transform: uppercase; padding: 14px 22px; border: 4px solid var(--ink); background: var(--gpio); color: var(--ink); box-shadow: 6px 6px 0 var(--ink); text-decoration: none; }
+.btn:hover { background: #fff; } .btn:focus-visible, .credit:focus-visible { outline: 6px solid var(--usb); outline-offset: 4px; } .btns { display: flex; gap: 28px; margin-top: 40px; }
+.cards .page > img { display: block; width: 100%; object-fit: cover; border: 3px solid var(--ink); }
+.ks .cards { gap: 34px; } .ks .cards .page { padding: 32px 22px 20px; font-size: 34px; } .ks .page > img { height: 206px; } .ks h3 { font-size: 40px; margin: 14px 0 0; } .ks .big { font-size: 76px; line-height: 1.15; } .ks .btn { margin-top: auto; font-size: 28px; padding: 11px 18px; }
+.lib .page > img { height: 190px; margin: 6px 0 14px; } .lib .big { font-size: 104px; line-height: 1.1; } .lib h3 { margin: 0; font-size: 46px; } .lib .cards .page { padding: 26px 30px 18px; font-size: 40px; }
+.vid .cards .page { padding: 32px 28px 14px; font-size: 36px; } .vid .cards .page > img { height: 330px; object-position: top; } .vid .page > div { position: relative; padding-top: 16px; } .vid h3 { font-size: 35px; margin-bottom: 6px; white-space: nowrap; } .vid .btn { position: absolute; right: 16px; top: -84px; font-size: 32px; }
+.cards .page > .whole-pic { object-fit: contain; background: #fff; padding: 6px; }
+.pair { width: 490px; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; } .pair > figure { position: relative; border: 4px solid var(--ink); box-shadow: 12px 12px 0 var(--ink); padding: 16px 16px 10px; background: #fff; rotate: -1deg; } .pair > :last-child { rotate: 1.2deg; } .pair figcaption { font-size: 32px; }
+.open .page em { font-style: normal; color: var(--soft); }
+.sheet .page { display: grid; grid-template: auto 1fr / 1fr 1fr 1fr; gap: 0 56px; padding: 26px 56px 20px; font-size: 32px; align-content: start; } .reveal .sheet h2 { position: static; grid-column: 1 / -1; margin-bottom: 6px; } .sheet h3 { font-size: 36px; margin: 18px 0 8px; color: #3b22c9; }
+.sheet .col + .col { border-left: 4px dashed #0003; padding-left: 50px; } .sheet .col > div { display: flex; align-items: center; gap: 10px; height: 64px; } .sheet .col i { flex: 1; border-bottom: 4px dotted #0004; } .sheet kbd { font-size: 27px; line-height: 38px; min-width: 50px; } .sheet .path { height: 64px; }
+.reveal .credit { position: absolute; font: 700 34px/1 Ga, Ar; color: var(--ink); left: 110px; bottom: 60px; }
+.sheet .page { font-size: 35px; } .sheet .col > div { height: 69px; } .sheet .col .path kbd { font-size: 24px; padding: 0 9px; }

@@ -1,6 +1,6 @@
 # PCB crash course slides
 
-A two-day course, 90 slides: design your own ESP32-C3 board in KiCad 10, from an empty page to files a factory can build.
+A two-day course, 91 slides: design your own ESP32-C3 board in KiCad 10, from an empty page to files a factory can build.
 
 **Open the slides:** https://joengineer656.github.io/pcb-course-slides/
 
@@ -15,4 +15,4 @@ To use it offline, download the repository and open `slides/deck2.html`.
 
 ## Credits
 
-Web photos belong to their authors. The author and licence are under each photo, and the source links are in [credits.js](slides/deck2/credits.js). Built with [reveal.js](https://revealjs.com) (MIT).
+Web photos belong to their authors. Authors, licences and source links are on the [photo credits page](https://joengineer656.github.io/pcb-course-slides/slides/deck2/credits.html). Built with [reveal.js](https://revealjs.com) (MIT).

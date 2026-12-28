@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Photo credits</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 20px;background:#fffdf6;color:#080808}ul{list-style:none;padding:0}li{display:flex;gap:18px;align-items:center;padding:12px 0;border-bottom:1px dashed #0003}img{width:120px;height:80px;object-fit:cover;flex:none}a{color:#4a2fd6}</style>
+<h1>Photo credits</h1>
+<p>Photos were resized and cropped. Pictures of the course board are our own. The map uses public domain data from <a href="https://www.naturalearthdata.com">Natural Earth</a>.</p>
+<ul></ul>
+<script src="credits.js"></script>
+<script>
+document.querySelector("ul").innerHTML = Object.entries(CREDITS).map(([k, c]) => `<li><img src="photos/${k}.webp" alt=""><div><a href="${c.src}">${c.title}</a><br>${c.by}, ${c.licurl ? `<a href="${c.licurl}">${c.lic}</a>` : c.lic}</div></li>`).join("");
+</script>
+</html>

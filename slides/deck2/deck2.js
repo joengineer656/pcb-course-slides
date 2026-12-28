@@ -1,5 +1,5 @@
 // Turns the short markup in deck2.html into finished slides. Runs before ../deck.js, which adds the drawings, tags, footer, timer and reveal.js.
-//   <figure data-photo="market">caption</figure>    photo from photos/, credit added from credits.js
+//   <figure data-photo="market">caption</figure>    photo from photos/, credited in credits.html
 //   <figure data-img="img/x.webp">caption</figure>  any other picture
 //   <figure data-part="C4 C5">caption</figure>      close-up of those parts, cut from the real board picture
 //   Everything in .side, and every .end note, waits for a click. Add class "now" to show it at once.
@@ -21,14 +21,14 @@
   });
 
   all("figure[data-photo], figure[data-img], figure[data-part]").forEach(f => {
-    const text = f.innerHTML, p = f.dataset.photo, cr = p && CREDITS[p];
+    const text = f.innerHTML, p = f.dataset.photo;
     if (f.dataset.part) {
       const b = f.dataset.part.split(" ").map(r => AT[r]), x0 = Math.min(...b.map(q => q[0] - q[2] / 2)), x1 = Math.max(...b.map(q => q[0] + q[2] / 2)), y0 = Math.min(...b.map(q => q[1] - q[3] / 2)), y1 = Math.max(...b.map(q => q[1] + q[3] / 2));
       const [W, H] = (f.dataset.box || "476x300").split("x").map(Number), pad = +(f.dataset.pad || 1.2), s = Math.max(W / 30, H / 50, Math.min(W / (x1 - x0 + 2 * pad), H / (y1 - y0 + 2 * pad)));
       const at = (c, size, max) => Math.min(0, Math.max(size - max * s, size / 2 - c * s));
       f.innerHTML = `<i role="img" aria-label="Close-up of ${f.dataset.part} on the board" style="width:${W}px;height:${H}px;background-size:${30 * s}px ${50 * s}px;background-position:${at((x0 + x1) / 2, W, 30)}px ${at((y0 + y1) / 2, H, 50)}px"></i>`;
     } else f.innerHTML = `<img src="${p ? `deck2/photos/${p}.webp` : f.dataset.img}" alt="${f.dataset.alt || text.replace(/<[^>]+>/g, "")}">`;
-    f.insertAdjacentHTML("beforeend", `<figcaption>${text}${cr ? `<small>Photo: ${cr.by}, ${cr.lic}</small>` : ""}</figcaption>`);
+    f.insertAdjacentHTML("beforeend", `<figcaption>${text}</figcaption>`);
   });
   all(".side > *, .end").forEach(e => { if (!e.classList.contains("now")) e.classList.add("fragment"); });
 

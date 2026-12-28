@@ -1,4 +1,4 @@
-// Photo authors and licences. Keep these with the photos: most licences require the credit.
+// Photo authors and licences, listed by credits.html. Keep them: most licences require the credit.
 const CREDITS = {
  "market": {
   "title": "huaqiangbei",
@@ -7,54 +7,12 @@ const CREDITS = {
   "licurl": "https://creativecommons.org/licenses/by-sa/2.0/",
   "src": "https://www.flickr.com/photos/66415451@N00/4582333366"
  },
- "market-inside": {
-  "title": "huaqiangbei",
-  "by": "pixelsandme",
-  "lic": "CC BY-SA 2.0",
-  "licurl": "https://creativecommons.org/licenses/by-sa/2.0/",
-  "src": "https://www.flickr.com/photos/66415451@N00/4581648935"
- },
- "seeed": {
-  "title": "Visit to Seeed Studio",
-  "by": "maltman23",
-  "lic": "CC BY-SA 2.0",
-  "licurl": "https://creativecommons.org/licenses/by-sa/2.0/",
-  "src": "https://www.flickr.com/photos/67734410@N00/10642080446"
- },
- "adafruit": {
-  "title": "My desk at Adafruit",
-  "by": "Bekathwia",
-  "lic": "CC BY-SA 2.0",
-  "licurl": "https://creativecommons.org/licenses/by-sa/2.0/",
-  "src": "https://www.flickr.com/photos/23243094@N00/8803202099"
- },
  "panel": {
   "title": "DO NOT overback PCBs!",
   "by": "Solarbotics",
   "lic": "CC BY 2.0",
   "licurl": "https://creativecommons.org/licenses/by/2.0/",
   "src": "https://www.flickr.com/photos/46265243@N00/5230530210"
- },
- "cern": {
-  "title": "CERN's control room",
-  "by": "Robert Scoble",
-  "lic": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "src": "https://www.flickr.com/photos/35034363287@N01/2255533031"
- },
- "wafer": {
-  "title": "Silicon Wafer",
-  "by": "naotakem",
-  "lic": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "src": "https://www.flickr.com/photos/12832970@N00/148029403"
- },
- "printer": {
-  "title": "3D Printer Ultimaker",
-  "by": "Gastev",
-  "lic": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "src": "https://www.flickr.com/photos/12148520@N00/9319065887"
  },
  "bench": {
   "title": "Soldering bench",
@@ -97,13 +55,6 @@ const CREDITS = {
   "lic": "CC BY-SA 4.0",
   "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
   "src": "https://commons.wikimedia.org/wiki/File:2020_Suwmiarka_cyfrowa.jpg"
- },
- "ws2812": {
-  "title": "WS2812Closeup1.jpg",
-  "by": "Daniele Napolitano",
-  "lic": "CC BY-SA 4.0",
-  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "src": "https://commons.wikimedia.org/wiki/File:WS2812Closeup1.jpg"
  },
  "ws2812-lit": {
   "title": "WS2812Closeup2.jpg",
@@ -154,13 +105,6 @@ const CREDITS = {
   "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
   "src": "https://commons.wikimedia.org/wiki/File:003Ab._Coffee_cup.jpg"
  },
- "handsolder": {
-  "title": "8 Śląski Festiwal Nauki, MCK, Katowice,, 09.12.2024, 1234.jpg",
-  "by": "Krzysztof Popławski",
-  "lic": "CC BY-SA 4.0",
-  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "src": "https://commons.wikimedia.org/wiki/File:8_%C5%9Al%C4%85ski_Festiwal_Nauki,_MCK,_Katowice,,_09.12.2024,_1234.jpg"
- },
  "usb-serial": {
   "title": "Blog-esp32-uart-setup.jpg",
   "by": "Aaayz",
@@ -188,5 +132,82 @@ const CREDITS = {
   "lic": "CC BY-SA 2.0",
   "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
   "src": "https://commons.wikimedia.org/wiki/File:A_few_Jumper_Wires.jpg"
+ },
+ "stall": {
+  "title": "Inside SEG Plaza",
+  "by": "Bobbie Johnson",
+  "lic": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "src": "https://commons.wikimedia.org/wiki/File:Inside_SEG_Plaza_(Bobbie_Johnson)_-_Flickr.jpg"
+ },
+ "apple": {
+  "title": "Apple Park, October 2018",
+  "by": "Gregory Varnum",
+  "lic": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "src": "https://commons.wikimedia.org/wiki/File:Apple_Park_-_October_2018_-_8804.jpg"
+ },
+ "foxconn": {
+  "title": "Dingpu Plant, Hon Hai Precision main gate at night",
+  "by": "Ken Marshall",
+  "lic": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0/",
+  "src": "https://commons.wikimedia.org/wiki/File:Dingpu_Plant,_Hon_Hai_Precision_main_gate_at_night_(30842630734).jpg"
+ },
+ "eltabakh": {
+  "title": "YouTube channel picture",
+  "by": "Mohamed Eltabakh",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.youtube.com/@mohamedeltabakh6171"
+ },
+ "video-radio": {
+  "title": "Video thumbnail",
+  "by": "Adom Industries",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.youtube.com/watch?v=vyClHoyzAL8"
+ },
+ "video-robot": {
+  "title": "Video thumbnail",
+  "by": "Nick Builds",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.youtube.com/watch?v=owT3wxFnZ9E"
+ },
+ "ks-snow": {
+  "title": "Kickstarter campaign picture",
+  "by": "SnowX",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.kickstarter.com/projects/snowx/snowpod-real-metal-3d-printing-on-your-desktop"
+ },
+ "ks-nycto": {
+  "title": "Kickstarter campaign picture",
+  "by": "Nycto",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.kickstarter.com/projects/nyctom6/nycto-m6-ultra-all-in-one-wide-and-tele-night-vision"
+ },
+ "ks-aukey": {
+  "title": "Kickstarter campaign picture",
+  "by": "AUKEY",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.kickstarter.com/projects/aukey/aukey-smart-battery-charger-station"
+ },
+ "ks-pilo": {
+  "title": "Kickstarter campaign picture",
+  "by": "Yonder Arc",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://www.kickstarter.com/projects/yonderarc/pilo-private-voice-input-for-everyday-ai"
+ },
+ "opencode": {
+  "title": "Screenshot of opencode.ai",
+  "by": "OpenCode",
+  "lic": "© its owner, shown to point to their work",
+  "licurl": "",
+  "src": "https://opencode.ai/"
  }
 };
