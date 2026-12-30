@@ -209,5 +209,19 @@ const CREDITS = {
   "lic": "© its owner, shown to point to their work",
   "licurl": "",
   "src": "https://opencode.ai/"
+ },
+ "../sch/ds-circuit": {
+  "title": "ESP32-C3-WROOM-02 datasheet v1.7: two tables, a schematic and a land pattern",
+  "by": "Espressif Systems",
+  "lic": "© its owner, short excerpt for teaching",
+  "licurl": "",
+  "src": "https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf"
+ },
+ "../sch/usb-rd": {
+  "title": "USB Type-C specification release 2.5, table 4-28",
+  "by": "USB 3.0 Promoter Group",
+  "lic": "© its owner, short excerpt for teaching",
+  "licurl": "",
+  "src": "https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25"
  }
 };

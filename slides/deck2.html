@@ -524,7 +524,7 @@
 <!-- 07 ESP32-C3 -->
 <section id="ch07" class="open" data-ch="The ESP32-C3 block" data-n="07" data-c="mcu">
   <h1>The ESP32-C3 block</h1><p class="time">40 min</p>
-  <div class="main"><div class="page ruled"><ul class="pts"><li>Module or bare chip?</li><li>Five things in a datasheet</li><li>Clean power, reset and boot</li></ul></div>
+  <div class="main"><div class="page ruled"><ul class="pts"><li>Module or bare chip?</li><li>Four stops in a datasheet</li><li>Clean power, reset and boot</li></ul></div>
   <div class="side"><figure data-part="U1" data-box="636x380">The brain, under its metal lid</figure></div></div>
   <aside class="notes"><p>قلب البورد، وأطول فصل اليوم. إذا فهمتم هذا الفصل، تستطيعون تصميم أي بورد فيه معالج.</p><p>(انقر) تحت هذا الغطاء المعدني: الشريحة والفلاش والكريستال. والخط المتعرج في الأعلى هو الهوائي.</p></aside>
 </section>
@@ -549,21 +549,18 @@
   </aside>
 </section>
 
-<section id="datasheet" data-k="Read less, find more">
-  <h2>Five stops in a datasheet</h2>
-  <div class="main">
-    <div class="page"><ol class="num">
-      <li>How many volts, and how much current at peak?</li><li>What can each pin do?</li><li>Which pins are read at start-up?</li><li>What circuit does the maker suggest?</li><li>What footprint, and where must copper stay away?</li></ol></div>
-    <div class="side" style="flex-basis:600px">
-      <p class="note"><b>3.0 to 3.6 V</b>, about 350 mA when Wi-Fi sends</p>
-      <p class="note mint"><b>3 strapping pins</b>: IO2, IO8, IO9</p>
-      <p class="note rose"><b>19 pads</b>, counting the ground pad</p>
-    </div>
+<section id="datasheet" class="dsh" data-k="Read less, find more">
+  <h2>Four stops in a datasheet</h2>
+  <div class="main cards c22">
+    <div class="page fragment"><h3>1. How much power?</h3><img src="deck2/sch/ds-power.webp" alt="Datasheet table: supply 3.0 to 3.6 V, and the power supply must deliver at least 0.5 A"></div>
+    <div class="page fragment"><h3>2. Which pins at start-up?</h3><img src="deck2/sch/ds-boot.webp" alt="Datasheet table: boot mode is chosen by GPIO2, GPIO8 and GPIO9"></div>
+    <div class="page fragment"><h3>3. What circuit do they suggest?</h3><img src="deck2/sch/ds-circuit.webp" alt="The example circuit from the module datasheet"></div>
+    <div class="page fragment beside"><div><h3>4. What shape on the board?</h3><p>19 pads, and no copper under the antenna.</p></div><img src="deck2/sch/ds-pads.webp" alt="Datasheet drawing of the module's pads, with the antenna area on top"></div>
   </div>
   <aside class="notes">
-    <p>لا أحد يقرأ الداتاشيت من الغلاف إلى الغلاف. نتوقف في خمس محطات، بهذا الترتيب.</p>
-    <p>افتح الداتاشيت الحقيقي بجانب الشريحة، ودعهم يبحثون عن كل رقم قبل أن تنقر.</p>
-    <p>(انقر) الجهد والتيار. Espressif توصي بمصدر يعطي 500 ملي أمبير على الأقل. (انقر) ثلاث أرجل خاصة لحظة البدء. (انقر) و 19 نقطة لحام مع الأرضي السفلي.</p>
+    <p>لا أحد يقرأ الداتاشيت من الغلاف إلى الغلاف. نتوقف في أربع محطات، بهذا الترتيب. هذه صور من داتاشيت الموديول نفسه، النسخة 1.7. افتحه بجانب الشريحة.</p>
+    <p>(انقر) صفحة 21: الجهد من 3.0 إلى 3.6 فولت، ومصدر الطاقة يجب أن يعطي 0.5 أمبير على الأقل. (انقر) صفحة 13: ثلاث أرجل خاصة لحظة البدء. في الجدول: SPI boot يعني شغّل البرنامج، و download boot يعني انتظر كوداً جديداً. سنشرحها بعد قليل.</p>
+    <p>(انقر) صفحة 33: دائرة جاهزة من Espressif. دائرتنا مبنية عليها. (انقر) صفحة 37: مقاسات نقاط اللحام، ومكان الهوائي الذي يجب أن يبقى بلا نحاس.</p>
   </aside>
 </section>
 
@@ -575,7 +572,7 @@
   <p class="at legend" style="left:110px;right:110px;bottom:104px;justify-content:center"></p>
   <aside class="notes">
     <p>قبل أن نرسم سلكاً واحداً، نقرر وظيفة كل رجل. نفس الترقيم في رمز KiCad: من 1 إلى 9 على اليسار، ومن 10 إلى 18 على اليمين، و 19 تحت الموديول.</p>
-    <p>انظروا إلى الأصفر أولاً، فهو الأخطر: EN و IO9 و IO8 و IO2. هذه تحدد هل يقلع البورد أم لا.</p>
+    <p>انظروا إلى الأصفر أولاً، فهو الأخطر: EN و IO9 و IO8 و IO2. هذه الأرجل لها دور لحظة التشغيل.</p>
     <p>والبنفسجي: IO18 و IO19 هما D− و D+ مباشرة. لا حاجة لشريحة تحويل USB.</p>
   </aside>
 </section>
@@ -583,50 +580,48 @@
 <section id="decouple" data-build="rail" data-k="Decoupling">
   <h2>A water tank for current</h2>
   <div class="main">
-    <div class="page graph"><svg class="dia" viewBox="0 20 820 400" style="width:100%" role="img" aria-label="Illustration: the 3.3 V rail dips during Wi-Fi bursts without a capacitor, and stays almost flat with 10 µF and 100 nF"></svg><p style="font-size:34px;margin-top:20px">Wi-Fi sends in short bursts. Illustration, not a measurement.</p></div>
+    <div class="page" style="background:#fff;padding:26px 40px 16px;justify-content:space-between"><img src="deck2/sch/decouple.webp" alt="Schematic: a wire from ESP32-C3 pin 1 (3V3) runs to C4 10 µF, C5 100 nF and C3 100 nF, with their other side on ground" style="width:100%"><svg class="dia" viewBox="0 20 820 400" style="height:285px;margin:auto" role="img" aria-label="Illustration: the 3.3 V rail dips during Wi-Fi bursts without a capacitor, and stays almost flat with the capacitors"></svg></div>
     <div class="side" style="flex-basis:560px">
-      <figure data-part="C4 C5" data-box="516x230">C5 and C4, right beside pin 1</figure>
-      <p class="note">C4, 10 µF: the big tank. C5, 100 nF: the fast one.</p>
-      <p class="note mint">Pin, capacitor, ground: keep it short.</p>
+      <figure data-part="C3 C4 C5" data-box="516x330">C5, C4 and C3, beside pin 1</figure>
+      <p class="note">C4: the big tank. C5 and C3: the fast ones.</p>
     </div>
   </div>
   <aside class="notes">
     <p>تشبيه: عمارة فيها خزان ماء على السطح. عندما يفتح الجميع الماء معاً، الخزان يغطي الطلب قبل أن تصل المضخة. المكثف هو هذا الخزان، والمنظم هو المضخة البعيدة.</p>
-    <p>على الرسم: بدون مكثف ينخفض الجهد مع كل نبضة واي فاي، وقد يعيد المعالج التشغيل.</p>
-    <p>(انقر) على بوردنا المكثفان ملاصقان للرجل 1. (انقر) واحد كبير للكمية وواحد صغير للسرعة. (انقر) والقاعدة: أقصر طريق ممكن.</p>
+    <p>تتبعوا السلك في الرسم: من الرجل 1 في ESP32 إلى المكثفات الثلاثة. تحته رسم توضيحي وليس قياساً: بدون مكثف ينخفض الجهد مع كل نبضة واي فاي، وقد يعيد المعالج التشغيل.</p>
+    <p>(انقر) على البورد المكثفات الثلاثة بجانب الرجل 1. القاعدة: أقصر طريق ممكن بين الرجل والمكثف والأرضي. (انقر) C4 كبير للكمية، و C5 و C3 صغيران للسرعة.</p>
   </aside>
 </section>
 
 <section id="rstboot" class="low" data-k="Two buttons">
   <h2>One restarts, one listens</h2>
   <div class="main cards">
-    <div class="page"><h3>RESET: SW1 on EN</h3><p>Press: EN goes low, the chip is off.<br>Let go: it starts again.</p><div class="tags" style="margin-top:34px"><i class="tg" data-c="boot">R3|10 kΩ|holds EN high</i><i class="tg" data-c="boot">C6|1 µF|slows it down</i></div></div>
-    <div class="page"><h3>BOOT: SW2 on IO9</h3><p>High at start: run my program.<br>Low at start: wait for new code.</p><div class="tags" style="margin-top:34px"><i class="tg" data-c="boot">R4|10 kΩ|holds IO9 high</i></div></div>
+    <div class="page"><h3>RESET: SW1 on EN</h3><img class="sch" src="deck2/sch/reset.webp" alt="Schematic: R3 pulls EN up to 3.3 V, C6 goes to ground, and SW1 connects EN to ground"><p>Press: chip off. Let go: it starts again.</p></div>
+    <div class="page"><h3>BOOT: SW2 on IO9</h3><img class="sch" src="deck2/sch/boot.webp" alt="Schematic: R4 pulls IO9 up to 3.3 V, and SW2 connects IO9 to ground"><p>Hold it at start: the chip waits for new code.</p></div>
     <div class="side" style="flex-basis:400px"><figure data-part="SW1" data-pad="2.4" data-box="356x330">SW1 on the board</figure></div>
   </div>
   <p class="end">Stuck? Hold BOOT, tap RESET, let go of BOOT.</p>
   <aside class="notes">
     <p>زر RESET بسيط: يطفئ الشريحة ثم يشغلها. زر BOOT يُسأل عنه مرة واحدة فقط، لحظة البدء: هل أشغل البرنامج أم أنتظر برنامجاً جديداً؟</p>
+    <p>اقرأ الرسم معهم: المقاومة تبقي الخط على 3.3 فولت، والزر يوصله بالأرضي عندما نضغط.</p>
     <p>(انقر) الزر على البورد، وبجانبه المقاومة والمكثف.</p>
     <p>(انقر) هذه الحركة ستنقذكم يوماً: امسك BOOT، اضغط RESET، ثم اترك BOOT. مع USB المدمج يحدث هذا تلقائياً غالباً، والأزرار للطوارئ.</p>
   </aside>
 </section>
 
-<section id="strap" data-k="Strapping pins">
-  <h2>Three questions at power-on</h2>
-  <div class="main">
-    <div class="page"><table class="t">
-      <tr><th>Pin</th><th>Our circuit</th><th>Run code</th><th>Load code</th></tr>
-      <tr><td><i class="tg" data-c="boot">IO9</i></td><td>R4 pull-up, BOOT button</td><td class="yes">High</td><td class="no">Low</td></tr>
-      <tr><td><i class="tg" data-c="boot">IO8</i></td><td>R5 pull-up</td><td>High</td><td>High</td></tr>
-      <tr><td><i class="tg" data-c="boot">IO2</i></td><td>R6 pull-up</td><td>High</td><td>High</td></tr>
-    </table><p style="margin-top:36px">The chip reads them once, then they are normal pins again.</p></div>
-    <div class="side" style="flex-basis:480px"><p class="note rose"><b>Trap:</b> IO2 is also on header J3.</p><p class="note">A sensor that pulls it low at start can stop the board from booting.</p></div>
+<section id="strap" class="low" data-k="Strapping pins">
+  <h2>At power-on: run or wait?</h2>
+  <div class="main cards">
+    <div class="page"><h3 style="font-size:48px">BOOT not pressed</h3><p class="big">RUN</p><p>IO9 is high.<br>The chip runs your program.</p></div>
+    <div class="page"><h3 style="font-size:48px">BOOT held down</h3><p class="big">WAIT</p><p>IO9 is low.<br>The chip waits for new code.</p></div>
+    <div class="page"><h3 style="font-size:48px">IO8 and IO2</h3><img class="sch" src="deck2/sch/strap.webp" alt="Schematic: R5 pulls IO8 up and R6 pulls IO2 up to 3.3 V" style="height:230px"><p>Keep both high. R5 and R6 do that for you.</p></div>
   </div>
+  <p class="end">The chip looks once, at start. Then they are normal pins.</p>
   <aside class="notes">
-    <p>عند التشغيل تنظر الشريحة إلى ثلاث أرجل وتقرر ماذا تفعل. بعدها بلحظة تعود أرجلاً عادية.</p>
-    <p>(انقر) فخ حقيقي في بوردنا: IO2 موجودة على الهيدر. (انقر) قصة تتكرر: البورد يعمل وحده، ثم توصل حساساً فلا يقلع، فتظن أن الكود فيه مشكلة. السبب أن الحساس سحب IO2 إلى LOW.</p>
-    <p>اطلب منهم أن يكتبوا هذه الملاحظة. ستوفر عليهم ليلة كاملة.</p>
+    <p>عند التشغيل تسأل الشريحة سؤالاً واحداً: هل أشغل البرنامج أم أنتظر برنامجاً جديداً؟ الجواب عند الرجل IO9، أي زر BOOT.</p>
+    <p>الزر غير مضغوط: IO9 على HIGH، فيعمل البرنامج. الزر مضغوط: IO9 على LOW، فتنتظر الشريحة الكود.</p>
+    <p>ماذا عن IO8 و IO2؟ نبقيهما على HIGH بمقاومتين وننساهما. IO8 يجب أن تكون HIGH عند تحميل الكود. و IO2 لا تختار الوضع، لكن Espressif توصي برفعها لتجنب التشويش لحظة البدء. وبما أن IO2 موجودة على الهيدر J3، لا توصلوا بها شيئاً يسحبها إلى LOW عند التشغيل.</p>
+    <p>(انقر) تنظر الشريحة إليها مرة واحدة فقط، ثم تعود أرجلاً عادية. لهذا اسمها strapping pins.</p>
   </aside>
 </section>
 
@@ -635,15 +630,14 @@
   <div class="main">
     <div class="page graph"><svg class="dia" viewBox="0 40 820 410" style="width:88%;margin:auto" role="img" aria-label="Graph of EN voltage rising from 0 to 3.3 V with a 10 ms time constant; it crosses 2.5 V at about 14 ms"></svg></div>
     <div class="side" style="flex-basis:600px">
-      <div class="note"><p class="eq" style="font-size:46px">10 kΩ × 1 µF = 10 ms</p><p>R3 times C6: how slowly EN rises</p></div>
-      <p class="note mint">EN counts as high near 2.5 V. That takes about 14 ms.</p>
-      <p class="note sky">By then the 3.3 V supply is steady.</p>
+      <figure class="fit" data-img="deck2/sch/reset.webp" data-alt="Schematic of the reset circuit with R3 and C6" style="--h:300px">R3 × C6 = 10 kΩ × 1 µF = 10 ms</figure>
+      <p class="note mint">EN counts as high near 2.5 V, after about 14 ms. By then 3.3 V is steady.</p>
     </div>
   </div>
   <aside class="notes">
     <p>اسأل أولاً: لماذا نضع مكثفاً على زر إعادة التشغيل؟ أعطهم لحظة للتفكير مع الرسم.</p>
     <p>(انقر) ثابت الزمن: 10 كيلو ضرب 1 ميكرو يساوي 10 ملي ثانية. (انقر) الشريحة تعتبر EN مرتفعة عند 75% من 3.3، أي حوالي 2.5 فولت، بعد 14 ملي ثانية تقريباً.</p>
-    <p>(انقر) خلال هذا الوقت يكون جهد 3.3 قد استقر. بدون C6 قد تبدأ الشريحة والجهد ما زال يصعد، فتعلق أحياناً. وهذا موجود في التصميم المرجعي من Espressif.</p>
+    <p>خلال هذا الوقت يكون جهد 3.3 قد استقر. بدون C6 قد تبدأ الشريحة والجهد ما زال يصعد، فتعلق أحياناً. وهذا موجود في التصميم المرجعي من Espressif.</p>
   </aside>
 </section>
 
@@ -651,11 +645,11 @@
   <h2>Draw the brain's neighbours</h2>
   <div class="main">
     <div class="page ruled"><ol class="num">
-      <li>C4 10 µF, C5 100 nF on 3V3</li><li>R3, C6 and SW1 on EN</li><li>R4 and SW2 on IO9</li><li>R5 on IO8, R6 on IO2</li><li><kbd>L</kbd> USB_D+ and USB_D−</li></ol></div>
+      <li>C4 10 µF, C5 and C3 100 nF on 3V3</li><li>R3, C6 and SW1 on EN</li><li>R4 and SW2 on IO9</li><li>R5 on IO8, R6 on IO2</li><li><kbd>L</kbd> USB_D+ and USB_D−</li></ol></div>
     <div class="side" style="flex-basis:620px"><figure class="fit" data-img="img/sch-reset.svg" data-alt="Schematic of the reset circuit" style="--h:360px">Yours should look like this</figure><p class="note">Finished copy: live-2-schematic</p></div>
   </div>
   <aside class="notes">
-    <p>ارسم المكثفين، ثم دائرة RESET، ثم دائرة BOOT. قل سبب كل قطعة وأنت تضعها، أو اسألهم هم عن السبب.</p>
+    <p>ارسم المكثفات الثلاثة ووصلها بسلك إلى الرجل 1، ثم دائرة RESET، ثم دائرة BOOT. قل سبب كل قطعة وأنت تضعها، أو اسألهم هم عن السبب.</p>
     <p>R5 و R6 متشابهتان: ارسم واحدة وانسخ الثانية. ثم L لأسماء USB_D+ و USB_D−. علامتا + و − في نهاية الاسم مهمتان: في المحاضرة القادمة سيعرف KiCad منهما أن السلكين زوج.</p>
     <p>(انقر) قارنوا مع هذه الصورة. (انقر) ومن علق يفتح النسخة الجاهزة.</p>
   </aside>
@@ -710,25 +704,31 @@
   </aside>
 </section>
 
-<section id="heat" class="low" data-k="Check it holds">
-  <h2>Will it work? Will it burn?</h2>
+<section id="heat" class="low heat" data-k="Check the AMS1117">
+  <h2>Enough volts? Too hot?</h2>
   <div class="main cards">
-    <div class="page"><h3>We have</h3><p class="big">1.7<small>V</small></p><p>5 V minus 3.3 V. On a weak port, 4.75 V, still 1.45 V.</p></div>
-    <div class="page"><h3>It needs</h3><p class="big">1.3<small>V</small></p><p>The worst case for the AMS1117, at a full 1 A. We use far less.</p></div>
-    <div class="page"><h3>It heats</h3><p class="big">0.6<small>W</small></p><p>1.7 V × 0.35 A, at peak only. The copper spreads it.</p></div>
+    <div class="page"><h3>Enough volts?</h3>
+      <p class="bar" style="--w:100%;--b:var(--gpio)"><b>5.0 V</b><span>USB gives us</span></p>
+      <p class="bar" style="--w:92%;--b:var(--boot)"><b>4.6 V</b><span>It needs: 3.3 V out + 1.3 V for itself</span></p>
+      <p><mark>5.0 is more than 4.6. It works.</mark></p></div>
+    <div class="page"><h3>Too hot?</h3>
+      <p class="bar" style="--w:64%;--b:var(--gpio)"><b>80 °C</b><span>Ours, in a 25 °C room: 0.6 W of heat</span></p>
+      <p class="bar" style="--w:100%;--b:var(--power)"><b>125 °C</b><span>The limit in the datasheet</span></p>
+      <p><mark>80 is far below 125. It is safe.</mark></p></div>
   </div>
-  <p class="end">Enough room, little heat. The choice holds.</p>
+  <p class="end">It works and it stays safe. We keep it.</p>
   <aside class="notes">
-    <p>اختيار القطعة لا يكفي، يجب أن نتحقق. الرقم الأول: الفرق المتاح بين الدخل والخرج. الرقم الثاني: الفرق الذي تحتاجه الشريحة. الأول أكبر، إذن تعمل.</p>
-    <p>الرقم الثالث: الحرارة. 1.7 ضرب 0.35 يساوي 0.6 واط، وفي لحظات الذروة فقط.</p>
-    <p>(انقر) النتيجة: الاختيار سليم. علّمهم هذه العادة: اختر، ثم احسب، ثم اطمئن.</p>
+    <p>بعد اختيار المنظم نسأل سؤالين فقط. الأول: هل الجهد يكفي؟ المنظم يحتاج 1.3 فولت لنفسه فوق الـ 3.3 التي يخرجها، أي 4.6 فولت. و USB يعطي 5، إذن يعمل. وحتى منفذ ضعيف يعطي 4.75 يكفي.</p>
+    <p>السؤال الثاني: هل سيسخن كثيراً؟ الفولتات الزائدة تتحول إلى حرارة: 5 ناقص 3.3 يساوي 1.7 فولت، ضرب 0.35 أمبير يساوي 0.6 واط.</p>
+    <p>من الداتاشيت: كل واط يرفع الحرارة 90 درجة. إذن 0.6 ضرب 90 يساوي حوالي 54 درجة فوق حرارة الغرفة، أي حوالي 80. وهذا أسوأ حال، لأن 350 ملي أمبير هي ذروة قصيرة وليست دائمة. والحد هو 125.</p>
+    <p>(انقر) يعمل ولا يسخن أكثر من الحد، فنبقي على هذا المنظم. العادة المهمة: اختر، ثم احسب، ثم اطمئن.</p>
   </aside>
 </section>
 
 <section id="reg" data-k="In the schematic">
   <h2>Three parts make 3.3 V</h2>
   <div class="main">
-    <div class="page" style="padding:30px"><img src="img/sch-regulator.svg" alt="Schematic of the 3.3 V regulator: VBUS into AMS1117-3.3 with C1 on the input and C2 on the output" style="width:100%;height:600px;object-fit:contain"></div>
+    <div class="page" style="padding:30px;background:#fff"><img src="deck2/sch/regulator.webp" alt="Schematic of the 3.3 V regulator: VBUS into AMS1117-3.3 with C1 on the input and C2 on the output" style="width:100%;height:600px;object-fit:contain"></div>
     <div class="side" style="flex-basis:560px">
       <p class="note">C1, 10 µF: calms the input</p>
       <p class="note mint">C2, 22 µF: keeps the regulator stable. The datasheet asks for it.</p>
@@ -763,16 +763,19 @@
 <section id="cc" data-k="The classic mistake">
   <h2>Forget these, get no power</h2>
   <div class="main">
-    <div class="page"><p class="big">5.1<small>kΩ × 2</small></p><div class="tags" style="margin:20px 0 44px"><i class="tg" data-c="usb">R1|CC1 to GND</i><i class="tg" data-c="usb">R2|CC2 to GND</i></div>
-      <p>A USB-C charger keeps its output at 0 V until it sees 5.1 kΩ on CC. That means "a device is here, feed it".</p></div>
+    <div class="page" style="padding:30px 40px 20px"><p class="big" style="font-size:120px">5.1<small>kΩ × 2</small></p><div class="tags" style="margin:8px 0 20px"><i class="tg" data-c="usb">R1|CC1 to GND</i><i class="tg" data-c="usb">R2|CC2 to GND</i></div>
+      <p style="font-size:42px">A USB-C charger gives 0 V until it sees 5.1 kΩ on CC. That means "a device is here, feed it".</p>
+      <img src="deck2/sch/usb-rd.webp" alt="Table 4-28 from the USB Type-C specification: sink CC termination, 5.1 kΩ resistor to ground" style="width:100%;margin:18px 0 16px">
+      <div class="btns" style="margin:0;align-items:center"><a class="btn" href="https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25" target="_blank" rel="noopener">Official USB-C spec</a><p style="font-size:34px">Release 2.5, page 245, table 4-28</p></div></div>
     <div class="side" style="flex-basis:600px">
-      <figure data-part="J1 R1 R2" data-box="556x180">R1 and R2, just above the socket</figure>
+      <figure data-part="R1 R2" data-box="556x180">R1 and R2, just above the socket</figure>
       <p class="note">Two, because the plug fits both ways.</p>
       <p class="note rose">Without them: fine with an old A-to-C cable, dead on a C charger.</p>
     </div>
   </div>
   <aside class="notes">
     <p>تشبيه: الشاحن حارس على الباب لا يفتح حتى يسمع كلمة السر. كلمة السر هي مقاومة 5.1 كيلو على خط CC.</p>
+    <p>هذا ليس رأينا: الجدول من مواصفة USB-C الرسمية، الإصدار 2.5، صفحة 245. والزر يفتح صفحة التحميل المجاني.</p>
     <p>(انقر) المقاومتان على بوردنا. (انقر) واحدة لكل اتجاه للفيشة.</p>
     <p>(انقر) لماذا هذا الخطأ خبيث؟ لأن المصمم يجرب بكابل قديم فيعمل كل شيء، ثم يستلم الزبون البورد ويوصله بشاحن حديث فلا يعمل.</p>
   </aside>
@@ -841,18 +844,18 @@
 </section>
 
 <section id="ws" data-build="levels" data-k="RGB LED D3">
-  <h2>A diode does the talking</h2>
+  <h2>Why is D2 before the LED?</h2>
   <div class="main">
     <div class="page graph"><svg class="dia" viewBox="0 -10 1000 470" style="width:100%;--deep:#fff" role="img" aria-label="At 5.0 V supply the LED needs at least 3.5 V on its data pin, so 3.3 V is not enough; at 4.3 V supply it needs 3.0 V, so 3.3 V is enough"></svg></div>
     <div class="side" style="flex-basis:560px">
-      <p class="note">It hears "high" from 0.7 × its own supply.</p>
-      <p class="note mint">D2 drops 5 V to about 4.3 V, and 3.3 V is loud enough.</p>
-      <p class="note rose">A resistor? Its drop grows with the current. The LED would dim or stop.</p>
+      <figure class="fit" data-img="deck2/sch/rgb.webp" data-alt="Schematic: VBUS goes through diode D2 to the supply pin of the RGB LED D3" style="--h:230px">D2 sits between 5 V and the LED</figure>
+      <p class="note mint">LED at 4.3 V: our 3.3 V signal is enough.</p>
+      <p class="note rose">Not a resistor: its drop changes with the current.</p>
     </div>
   </div>
   <aside class="notes">
     <p>المشكلة: المعالج يتكلم بصوت 3.3 فولت، والليد على 5 فولت لا يسمع إلا من 3.5 فما فوق. قد يعمل على مكتبك ولا يعمل عند الزبون.</p>
-    <p>(انقر) عتبة السمع تساوي 70% من جهد تغذيته.</p>
+    <p>عتبة السمع تساوي 70% من جهد تغذيته. (انقر) انظروا إلى D2 في الرسم: هو بين 5 فولت والليد.</p>
     <p>(انقر) الحل ذكي ورخيص: دايود D2 يخفض تغذية الليد إلى حوالي 4.3، فتصبح العتبة 3.0. دايود واحد بدل شريحة تحويل مستوى. والليد ما زال فوق أقل جهد يعمل عليه، 3.5 فولت.</p>
     <p>(انقر) لماذا لا نستخدم مقاومة؟ مثال: 58 أوم تعطي هبوط 0.7 فولت عند 12 ملي أمبير، لون واحد. لكن عند 36 ملي أمبير، الأبيض الكامل، يصبح الهبوط 2.1 فولت ولا يبقى لليد إلا 2.9، وهو أقل مما يحتاجه. الدايود يبقى قريباً من 0.7 في الحالتين.</p>
   </aside>
@@ -874,16 +877,19 @@
   </aside>
 </section>
 
-<section id="erc1" class="live" data-k="Compare with live-2-schematic">
-  <h2>Go home with zero errors</h2>
-  <div class="main">
-    <div class="page ruled"><ol class="num"><li>J1, R1, R2 and U2</li><li>U3 with C1 and C2</li><li>D1, R7, then D2, D3, C7</li><li>J2 and J3</li><li>Inspect → Electrical Rules Checker</li></ol></div>
-    <div class="side"><div class="note mint"><p class="big">0<small>errors</small></p><p>The reference circuit passes ERC.</p></div><p class="note">Next lecture, this page becomes a board.</p></div>
+<section id="wrap1" class="low wrap" data-k="End of day 1">
+  <h2>See you next lecture</h2>
+  <div class="main cards">
+    <div class="page"><h3>Today you learned</h3><ul class="pts"><li>Why each part is on the board</li><li>How to read a datasheet fast</li><li>How to draw it in KiCad 10</li></ul></div>
+    <div class="page"><h3>Before next lecture</h3><ol class="num"><li>Finish your schematic</li><li>Run ERC until it says 0 errors</li><li>Watch the two videos: one mistake from each</li></ol></div>
+    <div class="side" style="flex-basis:520px"><figure data-img="img/kicad-pcb.webp" data-alt="The finished board layout in KiCad" style="--h:350px">Next lecture: we make this</figure></div>
   </div>
+  <p class="end">Stuck at home? Open live-2-schematic and compare.</p>
   <aside class="notes">
-    <p>ارسم أمامهم الأجزاء التي فيها قرار: مقاومتا CC وشريحة الحماية والمنظم. الليدات والهيدرات انسخها من النسخة الجاهزة.</p>
-    <p>شغّل ERC. أخطاء الطلاب هنا هدية: افتحوا أول خطأ واقرؤوه معاً.</p>
-    <p>(انقر) السكيماتك المرجعي نظيف. (انقر) أغلق اليوم بهذه الجملة، وذكّرهم بالفيديوهين.</p>
+    <p>لخّص اليوم في دقيقة، واسأل: ما أهم شيء ستتذكره؟ خذ ثلاثة أجوبة من القاعة.</p>
+    <p>ثم الواجب: يكملون السكيماتك، أي USB والمنظم والليدات والهيدرات، ويشغلون ERC من قائمة Inspect حتى يصل إلى صفر أخطاء. ثم الفيديوهان.</p>
+    <p>(انقر) هذا ما سنصنعه في المحاضرة القادمة: نحوّل الدائرة إلى بورد حقيقي.</p>
+    <p>(انقر) من يعلق في البيت يفتح live-2-schematic ويقارن. فيه الدائرة كاملة وبلا أخطاء.</p>
   </aside>
 </section>
 
@@ -1102,9 +1108,9 @@ Do not edit any file.</p></div>
 <section id="near" data-k="Close neighbours">
   <h2>These cannot live apart</h2>
   <div class="main">
-    <div class="page"><table class="t">
+    <div class="page" style="font-size:40px"><table class="t">
       <tr><th>Who</th><th>Lives next to</th><th>Because</th></tr>
-      <tr><td><i class="tg" data-c="mcu">C4 C5</i></td><td>U1 pin 1</td><td>current bursts need a short path</td></tr>
+      <tr><td><i class="tg" data-c="mcu">C3 C4 C5</i></td><td>U1 pin 1</td><td>current bursts need a short path</td></tr>
       <tr><td><i class="tg" data-c="usb">U2</i></td><td>the USB-C socket</td><td>static must stop at the door</td></tr>
       <tr><td><i class="tg" data-c="usb">R1 R2</i></td><td>the CC pins</td><td>short and simple</td></tr>
       <tr><td><i class="tg" data-c="power">C1 C2</i></td><td>U3 in and out</td><td>it keeps the regulator stable</td></tr>
@@ -1225,7 +1231,7 @@ Do not edit any file.</p></div>
 <section id="live4" class="live" data-k="Open live-3-placed">
   <h2>Draw the first tracks</h2>
   <div class="main">
-    <div class="page ruled"><ol class="num"><li><kbd>6</kbd> D+ and D−, through U2</li><li><kbd>X</kbd> VBUS to U3 and D2</li><li><kbd>X</kbd> +3V3 past C4, C5 to pin 1</li><li>A few signals, <kbd>V</kbd> to change layer</li><li>Open the finished board</li></ol></div>
+    <div class="page ruled"><ol class="num"><li><kbd>6</kbd> D+ and D−, through U2</li><li><kbd>X</kbd> VBUS to U3 and D2</li><li><kbd>X</kbd> +3V3 past C3, C4, C5 to pin 1</li><li>A few signals, <kbd>V</kbd> to change layer</li><li>Open the finished board</li></ol></div>
     <div class="side"><figure data-img="img/kicad-pcb.webp" style="--h:330px">The finished routing</figure><p class="note">Full project: kicad/full</p></div>
   </div>
   <aside class="notes">

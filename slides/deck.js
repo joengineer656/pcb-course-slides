@@ -3,12 +3,12 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 
 // Parts of the real course board, in mm: ref, x, y, width, height, how tall
 const PARTS = [["R1", 10, 39.6, 1.6, .8, .5], ["R2", 20, 39.6, 1.6, .8, .5], ["R3", 3.5, 35.6, 1.6, .8, .5], ["R5", 3.5, 39.4, 1.6, .8, .5], ["R4", 26.4, 39.4, 1.6, .8, .5],
-  ["R7", 26.4, 37.5, 1.6, .8, .5], ["R6", 26.8, 7.8, 1.6, .8, .5], ["C6", 3.5, 37.5, 1.6, .8, .8], ["C3", 13.2, 22.4, 1.6, .8, .8], ["C5", 3.2, 7.6, 1.6, .8, .8],
+  ["R7", 26.4, 37.5, 1.6, .8, .5], ["R6", 26.8, 7.8, 1.6, .8, .5], ["C6", 3.5, 37.5, 1.6, .8, .8], ["C3", 3.2, 11.95, 1.6, .8, .8], ["C5", 3.2, 7.6, 1.6, .8, .8],
   ["C7", 20, 22.6, 1.6, .8, .8], ["C1", 9.2, 35.5, 2, 1.25, 1.2], ["C2", 8.2, 22.4, 2, 1.25, 1.2], ["C4", 3.2, 10, 2, 1.25, 1.2], ["D1", 26.4, 35.6, 1.6, .8, .7],
   ["D2", 20.5, 33.2, 3.7, 1.7, 1.1], ["U2", 15, 37.2, 2.9, 2.6, 1.3], ["D3", 20, 27, 5, 5, 1.6], ["U3", 9.4, 27.9, 7, 6.5, 1.7], ["SW1", 4.9, 46.2, 5.2, 5.2, 1.6],
   ["SW2", 25.1, 46.2, 5.2, 5.2, 1.6], ["J1", 15, 46.2, 9, 7.6, 3.2], ["U1", 15, 10, 18, 20, 3.1], ["J2", 2.3, 23.4, 2.6, 20.3, 2.5], ["J3", 27.7, 23.4, 2.6, 20.3, 2.5]];
 const byRef = Object.fromEntries(PARTS.map(p => [p[0], p])), ORDER = [...PARTS].sort((a, b) => a[1] + a[2] - b[1] - b[2]);
-const CAT = { usb: "J1 U2 R1 R2", power: "U3 C1 C2 C3", mcu: "U1 C4 C5", boot: "SW1 SW2 R3 R4 R5 R6 C6", gpio: "D1 R7 D2 D3 C7 J2 J3" };
+const CAT = { usb: "J1 U2 R1 R2", power: "U3 C1 C2", mcu: "U1 C3 C4 C5", boot: "SW1 SW2 R3 R4 R5 R6 C6", gpio: "D1 R7 D2 D3 C7 J2 J3" };
 const catOf = Object.fromEntries(Object.entries(CAT).flatMap(([c, refs]) => refs.split(" ").map(r => [r, c])));
 
 // Isometric projection: x across the board, y down it, z up, all in mm
@@ -107,7 +107,7 @@ const build = {
     const line = dip => "M" + Array.from({ length: 101 }, (_, t) => { const b = bursts.some(s => t >= s && t < s + 6); return `${X(t)} ${Y(3.3 - (b ? dip : 0)).toFixed(1)}`; }).join("L");
     $("svg", root).innerHTML = `<path class="grid" d="M90 ${Y(3.3)}H800M90 ${Y(3)}H800" stroke-dasharray="6 8"/><text class="sm" x="0" y="${Y(3.3) + 8}">3.3 V</text><text class="sm" x="0" y="${Y(3) + 8}">3.0 V</text>`
       + `<path class="plot" pathLength="1" stroke-dasharray="1" d="${line(.45)}" fill="none" stroke="var(--power)" stroke-width="5"/><path class="plot" pathLength="1" stroke-dasharray="1" d="${line(.06)}" fill="none" stroke="var(--gpio)" stroke-width="5"/>`
-      + `<text x="560" y="${Y(2.8)}" style="fill:var(--power)">no capacitor</text><text x="560" y="${Y(3.38)}" style="fill:var(--gpio)">10 µF + 100 nF</text>`;
+      + `<text x="560" y="${Y(2.8)}" style="fill:var(--power)">no capacitor</text><text x="560" y="${Y(3.38)}" style="fill:var(--gpio)">with capacitors</text>`;
   },
   // EN pin voltage after power-up: 10 kΩ and 1 µF, τ = 10 ms. The chip leaves reset at VIH = 0.75 × 3.3 V.
   rc(root) {
